@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v160</title>
+<title>Treeger v161</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -724,6 +724,10 @@ html,body{direction:rtl} body{text-align:right} input,textarea,select{direction:
 <style id="v124-quote-price">.v124-price-mode{margin-top:9px}.v124-price-mode label{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 4px}.v124-price-mode select{width:100%;min-height:40px;background:var(--surface);color:var(--text);border-color:var(--line)}</style>
 <style id="v125-visible-price-mode">#v125QuoteTools .v124-price-mode select{display:block!important;visibility:visible!important;min-height:46px;font-size:16px;font-weight:700;border:2px solid #2563eb;border-radius:10px;appearance:auto;-webkit-appearance:menulist}#v125QuoteTools .v124-price-mode{margin:10px 0 4px}#v125QuoteTools .v124-price-mode label{display:block!important}</style>
 <style id="v126-style">.v126-price-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}.v126-price-options select{min-width:0;max-width:100%;font-size:14px!important}.v126-price-options label{line-height:1.3}.ledger-cell.in .v126-price-note{display:block;font-size:10px;font-weight:400;line-height:1.15;color:var(--muted);white-space:normal}@media(max-width:340px){.v126-price-options{grid-template-columns:1fr}}@media print{.v126-price-options{display:none!important}}</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f766e">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </head>
 <body>
 <header class="topbar">
@@ -8881,7 +8885,7 @@ q('#v98AllClientsBtn')?.addEventListener('click',async()=>{q('#v98AllClientsModa
  async function snapshot(){
   await appReadyPromise;
   if(dbBackend==='unavailable')throw new Error('נתוני היישום אינם נגישים בדפדפן זה');
-  const data={app:'Treeger',version:160,exportedAt:new Date().toISOString(),storage:dbBackend,localData:readAuxiliary(),attachments:{}};
+  const data={app:'Treeger',version:161,exportedAt:new Date().toISOString(),storage:dbBackend,localData:readAuxiliary(),attachments:{}};
   for(const name of STORES)data[name]=(await getAll(name)).filter(row=>row.id!=='before-import-v113');
   for(const spec of AUX_DATABASES){
    const rows=await readFiles(spec),serialized=[];
@@ -16646,7 +16650,7 @@ async function createSnapshot(kind,reason){
  if(creating)return creating;
  creating=(async function(){
   var data=await TreegerBackup.snapshot();
-  data.version=160;
+  data.version=161;
   data.counts=countsOf(data);var cs=await checksumOf(data);data.checksum=cs;
   var all=await snapGetAll();
   all.sort(function(a,b){return String(b.createdAt).localeCompare(String(a.createdAt))});
@@ -16704,7 +16708,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=160;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=161;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17504,7 +17508,7 @@ async function pushBackup(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:160,device_id:deviceId()}});
+        app_version:161,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17694,7 +17698,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:160,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:161,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
