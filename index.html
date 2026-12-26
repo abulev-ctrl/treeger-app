@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v163</title>
+<title>Treeger v164</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -5192,14 +5192,7 @@ document.addEventListener('click',async e=>{
   const business=[settings.businessName,settings.businessPhone,settings.businessEmail,settings.businessId].filter(Boolean).map(esc).join(' · ');
   const meta=[draft.client&&`לקוח: ${draft.client}`,draft.date&&`תאריך: ${draft.date}`,draft.address&&`כתובת: ${draft.address}`].filter(Boolean).map(esc).join('<br>');
   const footer=[draft.note,settings.pdfFooter].filter(Boolean).map(value=>`<div>${esc(value)}</div>`).join('');
-  return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${esc(draft.project||'הצעת מחיר')}</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#111;margin:0;text-align:right}.page{max-width:190mm;margin:auto}.business{font-weight:700;font-size:18px;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:18px}.meta{color:#475569;line-height:1.5;margin-bottom:16px}table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1px solid #cbd5e1;text-align:right}th{background:#f1f5f9}.sum{max-width:320px;margin:18px auto 0 0}.sum div{display:flex;justify-content:space-between;padding:4px;gap:20px}.grand{font-size:20px;font-weight:700;border-top:2px solid #111;margin-top:5px}.footer{margin-top:25px;border-top:1px solid #cbd5e1;padding-top:12px;white-space:pre-wrap;font-size:12px}</style></head><body><main class="page">${business?`<div class="business">${business}</div>`:''}<h1>${esc(draft.project||'הצעת מחיר')}</h1><div class="meta">${meta}</div><table><thead><tr><th>№</th><th>עבודה</th>${combined?'':'<th>מחיר</th>'}<th>כמות</th>${combined?'':'<th>סכום</th>'}</tr></thead><tbody>${rows}</tbody></table><section class="sum"><div><span>סכום ביניים</span><b>${money(totals.subtotal)}</b></div>${totals.discount?`<div><span>הנחה</span><b>−${money(totals.discount)}</b></div>`:''}${totals.vat?`<div><span>${totals.vatMode==='after'?'מתוך הסכום, מע״מ':'מע״מ'}</span><b>${money(totals.vat)}</b></div>`:''}<div class="grand"><span>סה״כ</span><span>${money(totals.total)}</span></div></section>${footer?`<footer class="footer">${footer}</footer>`:''}</main><script>
-(function(){function add(){if(document.getElementById('v163Copy'))return;var d=document.createElement('div');d.id='v163Copy';d.className='no-print';
-d.style.cssText='text-align:center;padding:14px 10px 90px;font-size:12px;opacity:.55';
-d.innerHTML='© 2026 Treeger · <a href="terms.html" target="_blank" style="color:inherit">תנאי שימוש</a> · <a href="privacy.html" target="_blank" style="color:inherit">מדיניות פרטיות</a>';
-document.body.appendChild(d)}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();
-</script>
-</body></html>`;
+  return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${esc(draft.project||'הצעת מחיר')}</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#111;margin:0;text-align:right}.page{max-width:190mm;margin:auto}.business{font-weight:700;font-size:18px;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:18px}.meta{color:#475569;line-height:1.5;margin-bottom:16px}table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1px solid #cbd5e1;text-align:right}th{background:#f1f5f9}.sum{max-width:320px;margin:18px auto 0 0}.sum div{display:flex;justify-content:space-between;padding:4px;gap:20px}.grand{font-size:20px;font-weight:700;border-top:2px solid #111;margin-top:5px}.footer{margin-top:25px;border-top:1px solid #cbd5e1;padding-top:12px;white-space:pre-wrap;font-size:12px}</style></head><body><main class="page">${business?`<div class="business">${business}</div>`:''}<h1>${esc(draft.project||'הצעת מחיר')}</h1><div class="meta">${meta}</div><table><thead><tr><th>№</th><th>עבודה</th>${combined?'':'<th>מחיר</th>'}<th>כמות</th>${combined?'':'<th>סכום</th>'}</tr></thead><tbody>${rows}</tbody></table><section class="sum"><div><span>סכום ביניים</span><b>${money(totals.subtotal)}</b></div>${totals.discount?`<div><span>הנחה</span><b>−${money(totals.discount)}</b></div>`:''}${totals.vat?`<div><span>${totals.vatMode==='after'?'מתוך הסכום, מע״מ':'מע״מ'}</span><b>${money(totals.vat)}</b></div>`:''}<div class="grand"><span>סה״כ</span><span>${money(totals.total)}</span></div></section>${footer?`<footer class="footer">${footer}</footer>`:''}</main></body></html>`;
  }
  function preview(){
   const draft=snapshot(),check=validate(draft);if(!check.ok)throw new Error(check.errors.join('. '));
@@ -8905,7 +8898,7 @@ q('#v98AllClientsBtn')?.addEventListener('click',async()=>{q('#v98AllClientsModa
  async function snapshot(){
   await appReadyPromise;
   if(dbBackend==='unavailable')throw new Error('נתוני היישום אינם נגישים בדפדפן זה');
-  const data={app:'Treeger',version:163,exportedAt:new Date().toISOString(),storage:dbBackend,localData:readAuxiliary(),attachments:{}};
+  const data={app:'Treeger',version:164,exportedAt:new Date().toISOString(),storage:dbBackend,localData:readAuxiliary(),attachments:{}};
   for(const name of STORES)data[name]=(await getAll(name)).filter(row=>row.id!=='before-import-v113');
   for(const spec of AUX_DATABASES){
    const rows=await readFiles(spec),serialized=[];
@@ -16670,7 +16663,7 @@ async function createSnapshot(kind,reason){
  if(creating)return creating;
  creating=(async function(){
   var data=await TreegerBackup.snapshot();
-  data.version=163;
+  data.version=164;
   data.counts=countsOf(data);var cs=await checksumOf(data);data.checksum=cs;
   var all=await snapGetAll();
   all.sort(function(a,b){return String(b.createdAt).localeCompare(String(a.createdAt))});
@@ -16728,7 +16721,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=163;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=164;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17528,7 +17521,7 @@ async function pushBackup(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:163,device_id:deviceId()}});
+        app_version:164,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17718,7 +17711,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:163,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:164,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
@@ -17727,6 +17720,13 @@ window.TreegerV159=window.TreegerV158={version:163,config:config,currentUser:cur
  statusLine:statusLine,state:state};
 })();
 
+</script>
+<script>
+(function(){function add(){if(document.getElementById('v163Copy'))return;var d=document.createElement('div');d.id='v163Copy';d.className='no-print';
+d.style.cssText='text-align:center;padding:14px 10px 90px;font-size:12px;opacity:.55';
+d.innerHTML='© 2026 Treeger · <a href="terms.html" target="_blank" style="color:inherit">תנאי שימוש</a> · <a href="privacy.html" target="_blank" style="color:inherit">מדיניות פרטיות</a>';
+document.body.appendChild(d)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();
 </script>
 </body>
 </html>
