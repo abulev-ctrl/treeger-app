@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v165</title>
+<title>Treeger v166</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -8898,7 +8898,7 @@ q('#v98AllClientsBtn')?.addEventListener('click',async()=>{q('#v98AllClientsModa
  async function snapshot(){
   await appReadyPromise;
   if(dbBackend==='unavailable')throw new Error('נתוני היישום אינם נגישים בדפדפן זה');
-  const data={app:'Treeger',version:165,exportedAt:new Date().toISOString(),storage:dbBackend,localData:readAuxiliary(),attachments:{}};
+  const data={app:'Treeger',version:166,exportedAt:new Date().toISOString(),storage:dbBackend,localData:readAuxiliary(),attachments:{}};
   for(const name of STORES)data[name]=(await getAll(name)).filter(row=>row.id!=='before-import-v113');
   for(const spec of AUX_DATABASES){
    const rows=await readFiles(spec),serialized=[];
@@ -16663,7 +16663,7 @@ async function createSnapshot(kind,reason){
  if(creating)return creating;
  creating=(async function(){
   var data=await TreegerBackup.snapshot();
-  data.version=165;
+  data.version=166;
   data.counts=countsOf(data);var cs=await checksumOf(data);data.checksum=cs;
   var all=await snapGetAll();
   all.sort(function(a,b){return String(b.createdAt).localeCompare(String(a.createdAt))});
@@ -16721,7 +16721,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=165;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=166;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17521,7 +17521,7 @@ async function pushBackup(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:165,device_id:deviceId()}});
+        app_version:166,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17711,7 +17711,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:165,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:166,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
@@ -17738,7 +17738,7 @@ b.addEventListener('click',function(){
  var note=(document.getElementById('calcNote')||{}).value||'';
  var rows=[];document.querySelectorAll('#calcBody tr').forEach(function(tr){var t=tr.innerText.replace(/\s+/g,' ').trim();if(t)rows.push(t)});
  var text='לקוח: '+client+'\nפרויקט: '+project+'\nסה״כ: '+total+(rows.length?'\n'+rows.join('\n'):'')+(note?'\nהערה: '+note:'');
- function openApp(){location.href='intent://#Intent;package=com.metrocal.bookkeepapp;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.metrocal.bookkeepapp;end'}
+ function openApp(){location.href='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.metrocal.bookkeepapp;end'}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(openApp,openApp)}else openApp();
 });
 save.parentNode.insertBefore(b,save.nextSibling)}
