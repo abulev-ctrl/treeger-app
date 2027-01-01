@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v171</title>
+<title>Treeger v172</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -8955,7 +8955,7 @@ q('#v98AllClientsBtn')?.addEventListener('click',async()=>{q('#v98AllClientsModa
 (function(){
  'use strict';
  const AUX_DATABASES=[{name:'TreegerProjectFiles',store:'files',index:'projectId'},{name:'TreegerCRMPhotos',store:'photos',index:'clientId'},{name:'TreegerPersonalDocuments',store:'documents',index:'category'}];
- const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key);
+ const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key);
  function readAuxiliary(){
   const result={};
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(auxiliaryKey(key))result[key]=localStorage.getItem(key)}}catch(error){if(dbBackend==='localStorage')throw error}
@@ -16803,7 +16803,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=171;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=172;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17637,7 +17637,7 @@ async function pushBackupInner(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:171,device_id:deviceId()}});
+        app_version:172,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17872,7 +17872,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:171,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:172,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
@@ -18390,7 +18390,7 @@ try{
  if(!window.__v168LsHook){
   window.__v168LsHook=true;
   var skip=function(k){return !/^treeger/i.test(String(k||''))
-   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)||/^treeger:v170:/i.test(k)||/^treeger:v171:/i.test(k)
+   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)||/^treeger:v170:/i.test(k)||/^treeger:v171:/i.test(k)||/^treeger:v172:/i.test(k)
    ||k==='treeger:pending-draft-v113'||k==='treeger-v60-safety-backup'};
   var proto=window.Storage&&Storage.prototype;
   if(proto){
@@ -18783,10 +18783,13 @@ function estimateLines(items,answers){
  var lines=[];
  (items||[]).forEach(function(it){
   if(it.enabled===false)return;
-  var qty=num(answers['item:'+it.id]);
+  var ans=answers['item:'+it.id];
+  var qty=it.type==='yesno'
+   ?((ans===true||ans==='yes'||ans===1||ans==='כן')?1:0):num(ans);
   if(!(qty>0))return;
   lines.push({name:it.name+(it.included?' (כלול במחיר ההזנות)':''),
-   qty:qty,price:num(it.price),itemId:it.id});
+   qty:qty,price:num(it.price),itemId:it.id,
+   type:it.type||'number',group:it.group||''});
  });
  return lines;
 }
@@ -18943,7 +18946,7 @@ function itemsHtml(){
   html+='<div class="v171-q-row'+(it.enabled===false?' v171-off':'')+'" data-v171-row="'+i+'">'
    +'<input type="checkbox" data-v171-enabled="'+i+'" '+(it.enabled===false?'':'checked')
    +' aria-label="כלול בשאלון">'
-   +'<span><input type="text" data-v171-name="'+i+'" value="'+esc(it.name)+'" aria-label="שם הפריט">'
+   +'<span><textarea rows="2" data-v171-name="'+i+'" aria-label="שם הפריט">'+esc(it.name)+'</textarea>'
    +(it.included?'<span class="v171-included">כלול במחיר ההזנות (0 ₪ במחירון אביב)</span>':'')
    +'</span>'
    +'<input type="number" min="0" step="1" data-v171-qty="'+i+'" value="'+esc(it.qty)+'" aria-label="כמות ברירת מחדל">'
@@ -18977,9 +18980,13 @@ function responsesHtml(){
   var qn=state.questionnaires.find(function(x){return x.id===resp.questionnaire_id});
   var answers=resp.answers||{};
   var lines=qn?estimateLines(qn.items,answers):[];
-  var detail=lines.map(function(l){
-   return '<div class="v171-answer-line"><span>'+esc(l.name)+' × '+esc(l.qty)
-    +'</span><strong>'+money(l.qty*l.price)+'</strong></div>'}).join('');
+  var detail='',lastGroup=null;
+  lines.forEach(function(l){
+   if(l.group&&l.group!==lastGroup){lastGroup=l.group;
+    detail+='<div class="v171-group">'+esc(lastGroup)+'</div>'}
+   detail+='<div class="v171-answer-line"><span>'+esc(l.name)
+    +(l.type==='yesno'?' — כן':' × '+esc(l.qty))
+    +'</span><strong>'+money(l.qty*l.price)+'</strong></div>'});
   return '<div class="card" style="margin-top:10px"><strong>'
    +esc(resp.client_name||answers.client_name||'לקוח ללא שם')+'</strong>'
    +'<div class="muted">'+esc(qn?qn.title:'שאלון')+' · '
@@ -19073,6 +19080,8 @@ function bind(){
   el.addEventListener('click',function(){
    var qn=state.questionnaires.find(function(x){return x.id===el.dataset.v171Edit});
    if(!qn)return;
+   if(qn.template_key==='custom'&&window.TreegerV172){
+    window.TreegerV172.loadCustom(qn);return}
    state.selectedId=qn.id;
    state.items=JSON.parse(JSON.stringify(qn.items||[]));
    render();
@@ -19129,6 +19138,342 @@ window.TreegerV171={version:171,templateItems:templateItems,
  clientLink:clientLink,createQuestionnaire:createQuestionnaire,
  loadServer:loadServer,openEstimateFromResponse:openEstimateFromResponse,
  state:function(){return state},render:render,AVIV:AVIV};
+})();
+</script>
+
+<style id="treeger-v172-style">
+/* v172: questionnaire builder (categories, כמות / כן-לא) */
+#v172BuilderCard .v172-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#v172BuilderCard .v172-actions .btn{min-height:44px}
+.v172-cat{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:12px}
+.v172-cat-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center}
+.v172-cat-head input,.v172-q input[type=text]{min-height:44px;padding:6px 8px;font-size:16px;width:100%;box-sizing:border-box}
+.v172-q{display:grid;grid-template-columns:minmax(0,1fr) 104px 84px auto auto auto;gap:6px;align-items:center;margin-top:8px}
+.v172-q select,.v172-q input[type=number]{min-height:44px;padding:6px;font-size:16px;width:100%;box-sizing:border-box}
+.v172-icon{min-width:44px;min-height:44px}
+.v172-bottom{display:flex;gap:8px;margin-top:16px}
+.v172-bottom .btn{flex:1;min-height:48px}
+@media(max-width:560px){.v172-q{grid-template-columns:minmax(0,1fr) 92px 72px auto}
+.v172-q .v172-move{display:none}}
+/* v172 layout fix (Alexey screenshot): item/question names were cut
+   to 3-4 letters in a narrow input. Name gets its own full-width
+   line on top, qty/price/sum sit below it. */
+#questionnairesView .v171-q-row{grid-template-columns:auto 72px 88px minmax(0,1fr);
+grid-template-areas:"check name name name" "check qty price sum";row-gap:6px}
+#questionnairesView .v171-q-row>input[type=checkbox]{grid-area:check;align-self:start;margin-top:12px;width:22px;height:22px}
+#questionnairesView .v171-q-row>span:first-of-type{grid-area:name;min-width:0}
+#questionnairesView .v171-q-row textarea{font-size:16px;width:100%;box-sizing:border-box;min-height:48px;padding:8px;resize:vertical;line-height:1.4}
+#questionnairesView .v171-q-row>input[data-v171-qty]{grid-area:qty}
+#questionnairesView .v171-q-row>input[data-v171-price]{grid-area:price}
+#questionnairesView .v171-q-row .v171-q-sum{grid-area:sum;align-self:center}
+#questionnairesView .v171-q-head{display:none}
+.v172-q{grid-template-columns:110px 92px auto auto auto;grid-template-areas:"label label label label label" "type price up down del"}
+.v172-q>textarea{grid-area:label;min-height:48px;padding:8px;font-size:16px;width:100%;box-sizing:border-box;resize:vertical;line-height:1.4}
+.v172-q>select{grid-area:type}
+.v172-q>input[type=number]{grid-area:price}
+@media(max-width:560px){.v172-q{grid-template-columns:104px 84px auto;grid-template-areas:"label label label" "type price del"}
+.v172-q .v172-move{display:none}}
+</style>
+<script id="treeger-v172-builder">
+(function(){
+'use strict';
+/* v172 (Alexey, 2027-01-01): questionnaire builder. Alexey composes
+   his own questionnaire: categories (שקעים, תאורה...), questions in
+   each category, answer kind per question: כמות (number) or כן/לא.
+   Optional price per question feeds the estimate draft. Saved to the
+   same server tables as v171 (questions/items JSON, no migration);
+   the Aviv template stays as a ready-made option. */
+var q=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+var num=function(v){var n=Number(String(v==null?'':v).replace(',','.'));return isFinite(n)?n:0};
+var uid=function(p){return p+'-'+Math.random().toString(36).slice(2,10)};
+var DRAFT_KEY='treeger:v172:builderDraft';
+
+function blankQuestion(){return{id:uid('cq'),label:'',type:'number',price:''}}
+function blankCategory(){return{id:uid('cat'),name:'',questions:[blankQuestion()]}}
+function blankBuilder(){return{title:'',editingId:'',categories:[blankCategory()]}}
+var builder=blankBuilder(),open=false;
+try{
+ var saved=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');
+ if(saved&&Array.isArray(saved.categories)&&saved.categories.length)builder=saved;
+}catch(e){}
+function saveDraft(){
+ try{localStorage.setItem(DRAFT_KEY,JSON.stringify(builder))}catch(e){}
+}
+/* Builder -> server shape. Question id doubles as estimate item id
+   (item:<id>) so v171 answers/estimate code keeps working. */
+function toItems(b){
+ var items=[];
+ (b.categories||[]).forEach(function(cat){
+  (cat.questions||[]).forEach(function(qu){
+   if(!String(qu.label||'').trim())return;
+   items.push({id:qu.id,name:String(qu.label).trim(),type:qu.type==='yesno'?'yesno':'number',
+    group:String(cat.name||'').trim(),qty:1,price:num(qu.price),enabled:true,included:false});
+  });
+ });
+ return items;
+}
+function toQuestions(b){
+ var qs=[
+  {id:'client_name',type:'text',label:'שם מלא',required:true,group:'פרטי הלקוח'},
+  {id:'client_phone',type:'tel',label:'טלפון',required:true,group:'פרטי הלקוח'},
+  {id:'address',type:'text',label:'כתובת העבודה',group:'פרטי הלקוח'}
+ ];
+ toItems(b).forEach(function(it){
+  qs.push({id:'item:'+it.id,type:it.type,label:it.name,group:it.group});
+ });
+ qs.push({id:'notes',type:'textarea',label:'הערות / בקשות מיוחדות',group:'הערות'});
+ return qs;
+}
+function fromQuestionnaire(qn){
+ var cats=[],byGroup={};
+ (qn.items||[]).forEach(function(it){
+  var g=it.group||'';
+  if(!byGroup[g]){byGroup[g]={id:uid('cat'),name:g,questions:[]};cats.push(byGroup[g])}
+  byGroup[g].questions.push({id:it.id,label:it.name,
+   type:it.type==='yesno'?'yesno':'number',price:it.price||''});
+ });
+ return{title:qn.title||'',editingId:qn.id,
+  categories:cats.length?cats:[blankCategory()]};
+}
+
+/* ---------- server (same tables/RPC as v171) ---------- */
+function cfg(){
+ var c=null;
+ try{c=JSON.parse(localStorage.getItem('treeger:v158:serverConfig')||'null')}catch(e){}
+ if(c&&c.url&&c.anonKey)return c;
+ if(window.TreegerV158&&window.TreegerV158.config)return window.TreegerV158.config();
+ return null;
+}
+function session(){
+ try{return JSON.parse(localStorage.getItem('treeger:v158:session')||'null')}catch(e){return null}
+}
+function user(){
+ if(window.TreegerV158&&window.TreegerV158.currentUser)return window.TreegerV158.currentUser();
+ var s=session();return s&&s.user?s.user:null;
+}
+async function api(path,opts){
+ opts=opts||{};
+ var c=cfg();if(!c)throw new Error('השרת לא הוגדר');
+ if(window.TreegerV158&&window.TreegerV158.refreshSession)
+  try{await window.TreegerV158.refreshSession()}catch(e){}
+ var s=session();
+ var headers={'apikey':c.anonKey,'Content-Type':'application/json'};
+ if(s&&s.access_token)headers['Authorization']='Bearer '+s.access_token;
+ Object.keys(opts.headers||{}).forEach(function(k){headers[k]=opts.headers[k]});
+ var f=window.__treegerV158Fetch||window.fetch;
+ var res=await f(c.url.replace(/\/+$/,'')+path,{method:opts.method||'GET',
+  headers:headers,body:opts.body==null?undefined:JSON.stringify(opts.body)});
+ var text=await res.text();var data=null;
+ try{data=text?JSON.parse(text):null}catch(e){}
+ if(!res.ok)throw new Error((data&&(data.message||data.msg||data.error_description||data.error))
+  ||('שגיאת שרת '+res.status));
+ return data;
+}
+function newToken(){
+ if(window.TreegerV171&&window.TreegerV171.newToken)return window.TreegerV171.newToken();
+ var a=new Uint8Array(24);
+ if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
+ else for(var i=0;i<a.length;i++)a[i]=Math.floor(Math.random()*256);
+ return Array.prototype.map.call(a,function(b){
+  return ('0'+b.toString(16)).slice(-2)}).join('');
+}
+function clientLink(token){
+ if(window.TreegerV171&&window.TreegerV171.clientLink)return window.TreegerV171.clientLink(token);
+ return 'https://abulev-ctrl.github.io/treeger-app/q.html?t='+encodeURIComponent(token);
+}
+async function shareLink(qn){
+ var link=clientLink(qn.token);
+ var text='שלום, אשמח שתמלא/י שאלון קצר כדי שאכין הצעת מחיר מדויקת: '+link;
+ if(navigator.share){
+  try{await navigator.share({title:qn.title,text:text,url:link});return link}catch(e){}
+ }
+ try{await navigator.clipboard.writeText(link);alert('הקישור הועתק. שלח אותו ללקוח בוואטסאפ:\n'+link)}
+ catch(e){prompt('העתק את הקישור ללקוח:',link)}
+ return link;
+}
+async function saveBuilder(){
+ var u=user();
+ if(!u){alert('צריך להתחבר עם Google כדי לשמור שאלון');return null}
+ var items=toItems(builder);
+ if(!items.length){alert('אין שאלות. הוסף קטגוריה ושאלה אחת לפחות.');return null}
+ var title=String(builder.title||'').trim()||'שאלון ללקוח';
+ var payload={title:title,template_key:'custom',
+  questions:toQuestions(builder),items:items,is_active:true};
+ var qn=null;
+ if(builder.editingId){
+  await api('/rest/v1/questionnaires?id=eq.'+encodeURIComponent(builder.editingId),
+   {method:'PATCH',headers:{'Prefer':'return=minimal'},
+    body:Object.assign({updated_at:new Date().toISOString()},payload)});
+  qn={id:builder.editingId,title:title};
+  var st=window.TreegerV171&&window.TreegerV171.state();
+  var existing=st&&st.questionnaires.find(function(x){return x.id===builder.editingId});
+  if(existing)qn.token=existing.token;
+ }else{
+  var rows=await api('/rest/v1/questionnaires',{method:'POST',
+   headers:{'Prefer':'return=representation'},
+   body:Object.assign({owner_id:u.id,token:newToken()},payload)});
+  qn=Array.isArray(rows)?rows[0]:rows;
+  if(qn)builder.editingId=qn.id;
+ }
+ saveDraft();
+ if(window.TreegerV171&&window.TreegerV171.loadServer)
+  await window.TreegerV171.loadServer();
+ render();
+ if(qn&&qn.token)await shareLink(qn);
+ return qn;
+}
+function clearBuilder(){
+ if(!confirm('לנקות את השאלון? כל מה שנכתב בחלון יימחק.'))return false;
+ builder=blankBuilder();saveDraft();render();return true;
+}
+
+/* ---------- rendering ---------- */
+function questionHtml(cat,qu,ci,qi){
+ return '<div class="v172-q">'
+  +'<textarea rows="2" data-v172-qlabel="'+ci+':'+qi
+  +'" placeholder="שאלה, למשל: כמות שקעים בחדר" aria-label="טקסט השאלה">'
+  +esc(qu.label)+'</textarea>'
+  +'<select data-v172-qtype="'+ci+':'+qi+'" aria-label="סוג התשובה">'
+  +'<option value="number"'+(qu.type!=='yesno'?' selected':'')+'>כמות</option>'
+  +'<option value="yesno"'+(qu.type==='yesno'?' selected':'')+'>כן/לא</option></select>'
+  +'<input type="number" min="0" step="1" data-v172-qprice="'+ci+':'+qi+'" value="'
+  +esc(qu.price)+'" placeholder="מחיר ₪" aria-label="מחיר ללא מע״מ (לא חובה)">'
+  +'<button type="button" class="btn ghost v172-icon v172-move" data-v172-qup="'+ci+':'+qi
+  +'" aria-label="הזז שאלה למעלה">↑</button>'
+  +'<button type="button" class="btn ghost v172-icon v172-move" data-v172-qdown="'+ci+':'+qi
+  +'" aria-label="הזז שאלה למטה">↓</button>'
+  +'<button type="button" class="btn ghost v172-icon" data-v172-qdel="'+ci+':'+qi
+  +'" aria-label="מחק שאלה">✕</button></div>';
+}
+function builderHtml(){
+ if(!open)return '';
+ var html='<label>כותרת השאלון<input id="v172Title" type="text" value="'
+  +esc(builder.title)+'" placeholder="למשל: שאלון לדירה חדשה"></label>';
+ builder.categories.forEach(function(cat,ci){
+  html+='<div class="v172-cat"><div class="v172-cat-head">'
+   +'<input type="text" data-v172-catname="'+ci+'" value="'+esc(cat.name)
+   +'" placeholder="קטגוריה, למשל: שקעים / תאורה / מטבח" aria-label="שם הקטגוריה">'
+   +'<button type="button" class="btn ghost v172-icon" data-v172-catup="'+ci
+   +'" aria-label="הזז קטגוריה למעלה">↑</button>'
+   +'<button type="button" class="btn ghost v172-icon" data-v172-catdown="'+ci
+   +'" aria-label="הזז קטגוריה למטה">↓</button>'
+   +'<button type="button" class="btn ghost v172-icon" data-v172-catdel="'+ci
+   +'" aria-label="מחק קטגוריה">✕</button></div>';
+  cat.questions.forEach(function(qu,qi){html+=questionHtml(cat,qu,ci,qi)});
+  html+='<div class="v172-actions"><button type="button" class="btn ghost" data-v172-addq="'
+   +ci+'">+ הוסף שאלה</button></div></div>';
+ });
+ html+='<div class="v172-actions"><button type="button" class="btn" id="v172AddCat">'
+  +'+ הוסף קטגוריה</button></div>'
+  +'<p class="muted">מול כל שאלה בוחרים סוג תשובה: כמות או כן/לא. '
+  +'מחיר לא חובה: אם ממלאים, הוא ייכנס לטיוטת הצעת המחיר מהתשובות (ללא מע״מ). '
+  +'הלקוח לא רואה מחירים.</p>'
+  +'<div class="v172-bottom">'
+  +'<button type="button" class="btn success" id="v172Save">שמור</button>'
+  +'<button type="button" class="btn ghost" id="v172Clear">נקה</button></div>';
+ return html;
+}
+function render(){
+ var host=q('#v172BuilderCard');if(!host)return;
+ host.innerHTML='<h3 style="margin-top:0">שאלון משלי</h3>'
+  +'<p class="muted">בונים שאלון לבד: קטגוריות ושאלות, מול כל שאלה כמות או כן/לא. '
+  +'הלקוח רואה את השאלות מקובצות לפי קטגוריות.</p>'
+  +'<div class="v172-actions"><button type="button" class="btn success" id="v172Toggle">'
+  +(open?'סגור את הבונה':'+ שאלון חדש')+'</button></div>'
+  +builderHtml();
+ bind();
+}
+function move(arr,i,dir){
+ var j=i+dir;if(j<0||j>=arr.length)return;
+ var t=arr[i];arr[i]=arr[j];arr[j]=t;
+}
+function bind(){
+ var host=q('#v172BuilderCard');if(!host)return;
+ var toggle=q('#v172Toggle');
+ if(toggle)toggle.addEventListener('click',function(){open=!open;render()});
+ var title=q('#v172Title');
+ if(title)title.addEventListener('input',function(){
+  builder.title=title.value;saveDraft();});
+ host.querySelectorAll('[data-v172-catname]').forEach(function(el){
+  el.addEventListener('input',function(){
+   builder.categories[Number(el.dataset.v172Catname)].name=el.value;saveDraft();});});
+ host.querySelectorAll('[data-v172-qlabel]').forEach(function(el){
+  el.addEventListener('input',function(){
+   var p=el.dataset.v172Qlabel.split(':');
+   builder.categories[+p[0]].questions[+p[1]].label=el.value;saveDraft();});});
+ host.querySelectorAll('[data-v172-qtype]').forEach(function(el){
+  el.addEventListener('change',function(){
+   var p=el.dataset.v172Qtype.split(':');
+   builder.categories[+p[0]].questions[+p[1]].type=el.value;saveDraft();});});
+ host.querySelectorAll('[data-v172-qprice]').forEach(function(el){
+  el.addEventListener('input',function(){
+   var p=el.dataset.v172Qprice.split(':');
+   builder.categories[+p[0]].questions[+p[1]].price=el.value;saveDraft();});});
+ host.querySelectorAll('[data-v172-addq]').forEach(function(el){
+  el.addEventListener('click',function(){
+   builder.categories[Number(el.dataset.v172Addq)].questions.push(blankQuestion());
+   saveDraft();render();});});
+ host.querySelectorAll('[data-v172-qdel]').forEach(function(el){
+  el.addEventListener('click',function(){
+   var p=el.dataset.v172Qdel.split(':');
+   builder.categories[+p[0]].questions.splice(+p[1],1);
+   saveDraft();render();});});
+ host.querySelectorAll('[data-v172-qup]').forEach(function(el){
+  el.addEventListener('click',function(){
+   var p=el.dataset.v172Qup.split(':');
+   move(builder.categories[+p[0]].questions,+p[1],-1);saveDraft();render();});});
+ host.querySelectorAll('[data-v172-qdown]').forEach(function(el){
+  el.addEventListener('click',function(){
+   var p=el.dataset.v172Qdown.split(':');
+   move(builder.categories[+p[0]].questions,+p[1],1);saveDraft();render();});});
+ host.querySelectorAll('[data-v172-catdel]').forEach(function(el){
+  el.addEventListener('click',function(){
+   var ci=Number(el.dataset.v172Catdel);
+   var cat=builder.categories[ci];
+   var hasText=cat.name.trim()||cat.questions.some(function(x){return x.label.trim()});
+   if(hasText&&!confirm('למחוק את הקטגוריה «'+(cat.name||'ללא שם')+'» עם השאלות?'))return;
+   builder.categories.splice(ci,1);
+   if(!builder.categories.length)builder.categories=[blankCategory()];
+   saveDraft();render();});});
+ host.querySelectorAll('[data-v172-catup]').forEach(function(el){
+  el.addEventListener('click',function(){
+   move(builder.categories,Number(el.dataset.v172Catup),-1);saveDraft();render();});});
+ host.querySelectorAll('[data-v172-catdown]').forEach(function(el){
+  el.addEventListener('click',function(){
+   move(builder.categories,Number(el.dataset.v172Catdown),1);saveDraft();render();});});
+ var addCat=q('#v172AddCat');
+ if(addCat)addCat.addEventListener('click',function(){
+  builder.categories.push(blankCategory());saveDraft();render();});
+ var save=q('#v172Save');
+ if(save)save.addEventListener('click',async function(){
+  save.disabled=true;
+  try{await saveBuilder()}
+  catch(e){alert('לא ניתן לשמור שאלון: '+(e.message||e))}
+  save.disabled=false;});
+ var clear=q('#v172Clear');
+ if(clear)clear.addEventListener('click',clearBuilder);
+}
+function mount(){
+ var view=q('#questionnairesView');
+ if(!view){setTimeout(mount,300);return}
+ if(q('#v172BuilderCard'))return;
+ var card=document.createElement('div');
+ card.className='card';card.id='v172BuilderCard';
+ var body=q('#v171Body');
+ if(body)view.insertBefore(card,body);else view.appendChild(card);
+ render();
+}
+if(document.readyState==='loading')
+ document.addEventListener('DOMContentLoaded',mount);else mount();
+
+window.TreegerV172={version:172,builder:function(){return builder},
+ setBuilder:function(b){builder=b;open=true;saveDraft();render()},
+ openBuilder:function(){open=true;render()},
+ toItems:toItems,toQuestions:toQuestions,fromQuestionnaire:fromQuestionnaire,
+ saveBuilder:saveBuilder,clearBuilder:clearBuilder,render:render,
+ loadCustom:function(qn){builder=fromQuestionnaire(qn);open=true;saveDraft();render();
+  var card=q('#v172BuilderCard');if(card&&card.scrollIntoView)card.scrollIntoView({behavior:'smooth'});}};
 })();
 </script>
 

@@ -16,10 +16,17 @@ h2{font-size:17px;margin:18px 0 8px}
 label{display:block;font-weight:650;margin:12px 0 4px}
 input,textarea{width:100%;min-height:46px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:#fff;color:#172638}
 textarea{min-height:90px;resize:vertical}
-.q-row{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #e5edf5}
+.q-row{display:block;padding:10px 0;border-top:1px solid #e5edf5}
+.q-row label{display:block;line-height:1.45;overflow-wrap:anywhere}
+.q-row input[type=number]{width:140px;margin-top:6px}
+.q-row .yn{margin-top:6px}
 .q-row label{margin:0;font-weight:600}
 .q-row input{text-align:center}
 .included{font-size:12px;color:#536579;font-weight:700;display:block}
+.yn{display:flex;gap:8px}
+.yn label{flex:1;margin:0;font-weight:700;text-align:center;border:1px solid #cbd5e1;border-radius:10px;padding:11px 0;cursor:pointer}
+.yn input{width:auto;min-height:0;margin-inline-end:6px}
+.yn label:has(input:checked){background:#0f766e;color:#fff;border-color:#0f766e}
 button{width:100%;min-height:52px;border:0;border-radius:12px;background:#0f766e;color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin-top:14px}
 button:disabled{opacity:.55}
 .error{color:#b52c3b;font-weight:700}
@@ -70,14 +77,20 @@ async function rpc(name,body){
 function render(data){
  document.getElementById('title').textContent=data.title||'שאלון ללקוח';
  document.getElementById('intro').textContent=
-  'מלא/י את הפרטים והכמויות. אם פריט לא נדרש, השאר/י ריק או 0. '
+  'מלא/י את הפרטים וענה/י על השאלות. אם פריט לא נדרש, השאר/י ריק או 0. '
   +'התשובות יישלחו ישירות לחשמלאי להכנת הצעת מחיר.';
  questions=Array.isArray(data.questions)?data.questions:[];
  var html='',group=null;
  questions.forEach(function(q,i){
   if(q.group&&q.group!==group){group=q.group;html+='<h2>'+esc(group)+'</h2>'}
   var id='q-'+i;
-  if(q.type==='number'){
+  if(q.type==='yesno'){
+   html+='<div class="q-row"><label>'+esc(q.label)+'</label>'
+    +'<div class="yn"><label><input type="radio" name="'+id+'" data-qid="'+esc(q.id)
+    +'" value="yes">כן</label>'
+    +'<label><input type="radio" name="'+id+'" data-qid="'+esc(q.id)
+    +'" value="no">לא</label></div></div>';
+  }else if(q.type==='number'){
    html+='<div class="q-row"><label for="'+id+'">'+esc(q.label)
     +(q.included?'<span class="included">כלול במחיר ההזנות</span>':'')
     +'</label><input id="'+id+'" data-qid="'+esc(q.id)
@@ -110,6 +123,7 @@ document.getElementById('submit').addEventListener('click',async function(){
  document.getElementById('error').textContent='';
  var answers={};
  document.querySelectorAll('[data-qid]').forEach(function(el){
+  if(el.type==='radio'){if(el.checked)answers[el.dataset.qid]=el.value;return}
   var v=el.value.trim();
   if(el.type==='number')answers[el.dataset.qid]=v===''?0:Number(v);
   else answers[el.dataset.qid]=v;
