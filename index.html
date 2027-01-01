@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v175</title>
+<title>Treeger v176</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -8955,7 +8955,7 @@ q('#v98AllClientsBtn')?.addEventListener('click',async()=>{q('#v98AllClientsModa
 (function(){
  'use strict';
  const AUX_DATABASES=[{name:'TreegerProjectFiles',store:'files',index:'projectId'},{name:'TreegerCRMPhotos',store:'photos',index:'clientId'},{name:'TreegerPersonalDocuments',store:'documents',index:'category'}];
- const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key)&&!/^treeger:v173:/.test(key)&&!/^treeger:v174:/.test(key)&&!/^treeger:v175:/.test(key);
+ const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key)&&!/^treeger:v173:/.test(key)&&!/^treeger:v174:/.test(key)&&!/^treeger:v175:/.test(key)&&!/^treeger:v176:/.test(key);
  function readAuxiliary(){
   const result={};
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(auxiliaryKey(key))result[key]=localStorage.getItem(key)}}catch(error){if(dbBackend==='localStorage')throw error}
@@ -16803,7 +16803,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=175;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=176;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17637,7 +17637,7 @@ async function pushBackupInner(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:175,device_id:deviceId()}});
+        app_version:176,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17872,7 +17872,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:175,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:176,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
@@ -18390,7 +18390,7 @@ try{
  if(!window.__v168LsHook){
   window.__v168LsHook=true;
   var skip=function(k){return !/^treeger/i.test(String(k||''))
-   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)||/^treeger:v170:/i.test(k)||/^treeger:v171:/i.test(k)||/^treeger:v172:/i.test(k)||/^treeger:v173:/i.test(k)||/^treeger:v174:/i.test(k)||/^treeger:v175:/i.test(k)
+   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)||/^treeger:v170:/i.test(k)||/^treeger:v171:/i.test(k)||/^treeger:v172:/i.test(k)||/^treeger:v173:/i.test(k)||/^treeger:v174:/i.test(k)||/^treeger:v175:/i.test(k)||/^treeger:v176:/i.test(k)
    ||k==='treeger:pending-draft-v113'||k==='treeger-v60-safety-backup'};
   var proto=window.Storage&&Storage.prototype;
   if(proto){
@@ -18679,11 +18679,16 @@ window.TreegerV169={version:169,bucket:BUCKET,preparePush:preparePush,
 
 
 
-<style id="treeger-v175-style">
-/* v175: category name full-width row (Alexey screenshot 2027-01-01:
-   name was squeezed to «קט» by toggle/count/move/delete buttons).
-   v174: delete questionnaire + every section collapses. v173: one card;
-   builder with collapsible categories/questions and מהמחירון picker. */
+
+<style id="treeger-v176-style">
+/* v176: מהמחירון picker respects the theme (Alexey screenshot
+   2027-01-01 22:54: white sheet, near-white text in dark theme).
+   The sheet used a nonexistent variable with a white fallback, so it
+   always fell back to white while text inherited the dark theme.
+   Now the sheet, title, search, rows, path and prices all use the
+   theme variables (--surface/--text/--muted/--line), and the same
+   guard covers the generic .modal sheets. v175: category name
+   full-width row. v174: delete + sections collapse. v173: one card. */
 #questionnairesView .v173-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 #questionnairesView .v173-actions .btn{min-height:44px}
 #questionnairesView .v173-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -18736,24 +18741,32 @@ window.TreegerV169={version:169,bucket:BUCKET,preparePush:preparePush,
 #v173Picker{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.55);
  display:flex;align-items:flex-end;justify-content:center}
 #v173Picker[hidden]{display:none}
-.v173-picker-box{background:var(--card,#fff);color:inherit;width:100%;max-width:560px;
+.v173-picker-box{background:var(--surface);color:var(--text);width:100%;max-width:560px;
  max-height:82vh;display:flex;flex-direction:column;border-radius:16px 16px 0 0;padding:14px;
- box-sizing:border-box}
-.v173-picker-box h3{margin:0}
+ box-sizing:border-box;border:1px solid var(--line);border-bottom:0}
+.v173-picker-box h3{margin:0;color:var(--text)}
 .v173-picker-box input[type=search]{min-height:48px;font-size:16px;width:100%;
- box-sizing:border-box;padding:8px;margin:10px 0}
+ box-sizing:border-box;padding:8px;margin:10px 0;background:var(--surface2);
+ color:var(--text);border:1px solid var(--line);border-radius:10px}
+.v173-picker-box input[type=search]::placeholder{color:var(--muted);opacity:.85}
 .v173-picker-list{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .v173-picker-item{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;
- background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;
+ background:none;border:0;border-top:1px solid var(--line);color:var(--text);font:inherit;
  text-align:right;cursor:pointer;padding:8px 2px}
 .v173-picker-item .v173-grow{flex:1;min-width:0;overflow-wrap:anywhere}
-.v173-picker-item .v173-price{font-weight:800;white-space:nowrap}
+.v173-picker-item .v173-price{font-weight:800;white-space:nowrap;color:var(--text)}
 .v173-picker-path{font-size:13px;color:var(--muted)}
+.v173-picker-box .empty{background:var(--surface2);color:var(--muted);border-color:var(--line)}
+/* v176 guard: no white sheet with light text anywhere. Generic
+   modals and their heads/close buttons follow the theme too. */
+.modal{background:var(--surface);color:var(--text)}
+.modal-head{background:var(--surface);color:var(--text)}
+.modal .icon-btn{background:var(--surface2);color:var(--text)}
 @media(max-width:560px){.v173-q-edit{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
  grid-template-areas:"label label label" "type price del" "pick pick pick"}
  .v173-q-edit .v173-move{display:none}}
 </style>
-<script id="treeger-v175-questionnaires">
+<script id="treeger-v176-questionnaires">
 (function(){
 'use strict';
 /* v173 (Alexey, 2027-01-01): questionnaires unified into ONE card.
@@ -19352,7 +19365,7 @@ function mount(){
 if(document.readyState==='loading')
  document.addEventListener('DOMContentLoaded',mount);else mount();
 
-window.TreegerV175={version:175,builder:function(){return builder},
+window.TreegerV176={version:176,builder:function(){return builder},
  setBuilder:function(b){builder=b;sections.builder=false;saveSections();saveDraft();render()},
  openBuilder:function(){sections.builder=false;saveSections();render()},
  deleteQuestionnaire:deleteQuestionnaire,
@@ -19364,10 +19377,11 @@ window.TreegerV175={version:175,builder:function(){return builder},
  openEstimateFromResponse:openEstimateFromResponse,
  openPicker:openPicker,applyNode:applyNode,loadPriceNodes:loadPriceNodes,
  state:function(){return state}};
-window.TreegerV171=window.TreegerV175;
-window.TreegerV172=window.TreegerV175;
-window.TreegerV173=window.TreegerV175;
-window.TreegerV174=window.TreegerV175;
+window.TreegerV171=window.TreegerV176;
+window.TreegerV172=window.TreegerV176;
+window.TreegerV173=window.TreegerV176;
+window.TreegerV174=window.TreegerV176;
+window.TreegerV175=window.TreegerV176;
 })();
 </script>
 
