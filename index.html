@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v173</title>
+<title>Treeger v174</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -8955,7 +8955,7 @@ q('#v98AllClientsBtn')?.addEventListener('click',async()=>{q('#v98AllClientsModa
 (function(){
  'use strict';
  const AUX_DATABASES=[{name:'TreegerProjectFiles',store:'files',index:'projectId'},{name:'TreegerCRMPhotos',store:'photos',index:'clientId'},{name:'TreegerPersonalDocuments',store:'documents',index:'category'}];
- const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key)&&!/^treeger:v173:/.test(key);
+ const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key)&&!/^treeger:v173:/.test(key)&&!/^treeger:v174:/.test(key);
  function readAuxiliary(){
   const result={};
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(auxiliaryKey(key))result[key]=localStorage.getItem(key)}}catch(error){if(dbBackend==='localStorage')throw error}
@@ -16803,7 +16803,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=173;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=174;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17637,7 +17637,7 @@ async function pushBackupInner(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:173,device_id:deviceId()}});
+        app_version:174,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17872,7 +17872,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:173,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:174,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
@@ -18390,7 +18390,7 @@ try{
  if(!window.__v168LsHook){
   window.__v168LsHook=true;
   var skip=function(k){return !/^treeger/i.test(String(k||''))
-   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)||/^treeger:v170:/i.test(k)||/^treeger:v171:/i.test(k)||/^treeger:v172:/i.test(k)||/^treeger:v173:/i.test(k)
+   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)||/^treeger:v170:/i.test(k)||/^treeger:v171:/i.test(k)||/^treeger:v172:/i.test(k)||/^treeger:v173:/i.test(k)||/^treeger:v174:/i.test(k)
    ||k==='treeger:pending-draft-v113'||k==='treeger-v60-safety-backup'};
   var proto=window.Storage&&Storage.prototype;
   if(proto){
@@ -18677,8 +18677,9 @@ window.TreegerV169={version:169,bucket:BUCKET,preparePush:preparePush,
 </script>
 
 
-<style id="treeger-v173-style">
-/* v173: one questionnaires card. old template removed (Alexey);
+
+<style id="treeger-v174-style">
+/* v174: delete questionnaire + every section collapses. v173: one card;
    builder with collapsible categories/questions and מהמחירון picker. */
 #questionnairesView .v173-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 #questionnairesView .v173-actions .btn{min-height:44px}
@@ -18715,6 +18716,11 @@ window.TreegerV169={version:169,bucket:BUCKET,preparePush:preparePush,
 .v173-total{font-size:17px;font-weight:800;margin-top:12px}
 .v173-section{margin-top:18px}
 .v173-section>h3{margin:0 0 4px}
+.v174-sec-head{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;
+ background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;
+ text-align:right;cursor:pointer;padding:8px 2px}
+.v174-sec-head .v174-sec-title{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:800;font-size:17px}
+.v174-sec-count{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
 #v173Picker{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.55);
  display:flex;align-items:flex-end;justify-content:center}
 #v173Picker[hidden]{display:none}
@@ -18735,7 +18741,7 @@ window.TreegerV169={version:169,bucket:BUCKET,preparePush:preparePush,
  grid-template-areas:"label label label label" "type price pick del"}
  .v173-q-edit .v173-move{display:none}}
 </style>
-<script id="treeger-v173-questionnaires">
+<script id="treeger-v174-questionnaires">
 (function(){
 'use strict';
 /* v173 (Alexey, 2027-01-01): questionnaires unified into ONE card.
@@ -18753,6 +18759,11 @@ var num=function(v){var n=Number(String(v==null?'':v).replace(',','.'));return i
 var money=function(n){return Math.round(num(n)).toLocaleString('he-IL')+' ₪'};
 var buid=function(p){return p+'-'+Math.random().toString(36).slice(2,10)};
 var DRAFT_KEY='treeger:v172:builderDraft';
+var SECTIONS_KEY='treeger:v174:sections';
+var sections={builder:true,saved:false,responses:false};
+try{var ss=JSON.parse(localStorage.getItem(SECTIONS_KEY)||'null');
+ if(ss)sections={builder:!!ss.builder,saved:!!ss.saved,responses:!!ss.responses};}catch(e){}
+function saveSections(){try{localStorage.setItem(SECTIONS_KEY,JSON.stringify(sections))}catch(e){}}
 try{localStorage.removeItem('treeger:v171:templateDraft')}catch(e){}
 
 /* ---------- builder state ---------- */
@@ -18927,6 +18938,17 @@ function clearBuilder(){
  if(!confirm('לנקות את השאלון? כל מה שנכתב בחלון יימחק.'))return false;
  builder=blankBuilder();saveDraft();render();return true;
 }
+async function deleteQuestionnaire(qn){
+ var count=state.responses.filter(function(r){return r.questionnaire_id===qn.id}).length;
+ if(!confirm('למחוק את השאלון «'+qn.title+'»?\nהשאלון וכל התשובות שלו ('+count+') יימחקו, והקישור ללקוח יפסיק לעבוד. אי אפשר לשחזר.'))return false;
+ await api('/rest/v1/questionnaires?id=eq.'+encodeURIComponent(qn.id),
+  {method:'DELETE',headers:{'Prefer':'return=minimal'}});
+ state.questionnaires=state.questionnaires.filter(function(x){return x.id!==qn.id});
+ state.responses=state.responses.filter(function(r){return r.questionnaire_id!==qn.id});
+ render();
+ await loadServer();
+ return true;
+}
 function openEstimateFromResponse(qn,resp){
  var answers=(resp&&resp.answers)||{};
  var lines=estimateLines(qn.items,answers);
@@ -19064,12 +19086,9 @@ function questionHtml(qu,ci,qi){
   +ci+':'+qi+'" aria-expanded="true">▾ כווץ שאלה</button></div></div>';
 }
 function builderHtml(){
- if(!open)return '';
- var allCollapsed=builder.categories.every(function(c){return c.collapsed});
+ if(sections.builder)return '';
  var html='<label>כותרת השאלון<input id="v173Title" type="text" value="'
-  +esc(builder.title)+'" placeholder="למשל: שאלון לדירה חדשה"></label>'
-  +'<div class="v173-actions"><button type="button" class="btn ghost" id="v173CollapseAll">'
-  +(allCollapsed?'פתח הכול':'כווץ הכול')+'</button></div>';
+  +esc(builder.title)+'" placeholder="למשל: שאלון לדירה חדשה"></label>';
  builder.categories.forEach(function(cat,ci){
   var count=cat.questions.filter(function(x){return String(x.label||'').trim()}).length;
   html+='<div class="v173-cat"><div class="v173-cat-head">'
@@ -19115,6 +19134,8 @@ function savedHtml(){
    +'<div class="v173-link">'+esc(clientLink(qn.token))+'</div></div>'
    +'<button type="button" class="btn success" data-v173-share="'+esc(qn.id)+'">שלח ללקוח</button>'
    +'<button type="button" class="btn ghost" data-v173-edit="'+esc(qn.id)+'">ערוך</button>'
+   +'<button type="button" class="btn ghost" data-v173-delete="'+esc(qn.id)
+   +'" aria-label="מחק שאלון">🗑 מחק</button>'
    +'</div>';
  }).join('');
 }
@@ -19145,18 +19166,37 @@ function responsesHtml(){
    +esc(resp.id)+'">צור הצעת מחיר מהתשובות</button></div></div>';
  }).join('');
 }
+function sectionHead(key,title,count){
+ return '<button type="button" class="v174-sec-head" data-v174-section="'+key
+  +'" aria-expanded="'+(!sections[key])+'"><span aria-hidden="true">'
+  +(sections[key]?'▸':'▾')+'</span><span class="v174-sec-title">'+title+'</span>'
+  +'<span class="v174-sec-count">'+count+'</span></button>';
+}
+function allCollapsed(){
+ return sections.builder&&sections.saved&&sections.responses
+  &&builder.categories.every(function(c){return c.collapsed
+   &&c.questions.every(function(qu){return qu.collapsed})});
+}
 function render(){
  var host=q('#v173Body');if(!host)return;
+ open=!sections.builder;
+ var qCount=builder.categories.reduce(function(n,c){
+  return n+c.questions.filter(function(x){return String(x.label||'').trim()}).length},0);
  host.innerHTML='<div class="card">'
   +'<div class="v173-head"><h2>שאלונים ללקוח</h2>'
+  +'<button type="button" class="btn ghost" id="v174CollapseAll">'
+  +(allCollapsed()?'פתח הכול':'כווץ הכול')+'</button>'
   +'<button type="button" class="btn ghost" id="v173Refresh">רענון</button></div>'
   +'<p class="muted">בונים שאלון, שולחים ללקוח קישור, הוא עונה מהטלפון בלי הרשמה, '
   +'והתשובות מגיעות לכאן. מהתשובות בונים טיוטת הצעת מחיר לאישורך. המחירים ללא מע״מ.</p>'
   +'<div class="v173-actions"><button type="button" class="btn success" id="v173Toggle">'
-  +(open?'סגור את הבונה':'+ שאלון חדש')+'</button></div>'
+  +'+ שאלון חדש</button></div>'
+  +sectionHead('builder','בונה השאלון',qCount+' שאלות')
   +builderHtml()
-  +'<div class="v173-section"><h3>שאלונים שמורים</h3>'+savedHtml()+'</div>'
-  +'<div class="v173-section"><h3>תשובות שהתקבלו</h3>'+responsesHtml()+'</div>'
+  +sectionHead('saved','שאלונים שמורים',state.questionnaires.length+' שאלונים')
+  +(sections.saved?'':savedHtml())
+  +sectionHead('responses','תשובות שהתקבלו',state.responses.length+' תשובות')
+  +(sections.responses?'':responsesHtml())
   +'</div>';
  bind();
 }
@@ -19169,18 +19209,22 @@ function bind(){
  var on=function(sel,ev,fn){host.querySelectorAll(sel).forEach(function(el){
   el.addEventListener(ev,function(){fn(el)})})};
  var toggle=q('#v173Toggle');
- if(toggle)toggle.addEventListener('click',function(){open=!open;render()});
+ if(toggle)toggle.addEventListener('click',function(){
+  sections.builder=false;saveSections();render()});
+ on('[data-v174-section]','click',function(el){
+  var k=el.dataset.v174Section;sections[k]=!sections[k];saveSections();render();});
+ var collapseAll=q('#v174CollapseAll');
+ if(collapseAll)collapseAll.addEventListener('click',function(){
+  var target=!allCollapsed();
+  sections={builder:target,saved:target,responses:target};saveSections();
+  builder.categories.forEach(function(c){c.collapsed=target;
+   c.questions.forEach(function(qu){qu.collapsed=target})});
+  saveDraft();render();});
  var refresh=q('#v173Refresh');
  if(refresh)refresh.addEventListener('click',loadServer);
  var title=q('#v173Title');
  if(title)title.addEventListener('input',function(){
   builder.title=title.value;saveDraft();});
- var collapseAll=q('#v173CollapseAll');
- if(collapseAll)collapseAll.addEventListener('click',function(){
-  var target=!builder.categories.every(function(c){return c.collapsed});
-  builder.categories.forEach(function(c){c.collapsed=target;
-   c.questions.forEach(function(qu){qu.collapsed=target})});
-  saveDraft();render();});
  on('[data-v173-catname]','input',function(el){
   builder.categories[Number(el.dataset.v173Catname)].name=el.value;saveDraft();});
  on('[data-v173-cattoggle]','click',function(el){
@@ -19243,8 +19287,13 @@ function bind(){
  on('[data-v173-edit]','click',function(el){
   var qn=state.questionnaires.find(function(x){return x.id===el.dataset.v173Edit});
   if(!qn)return;
-  builder=fromQuestionnaire(qn);open=true;saveDraft();render();
+  builder=fromQuestionnaire(qn);sections.builder=false;saveSections();saveDraft();render();
   var t=q('#v173Title');if(t&&t.scrollIntoView)t.scrollIntoView({behavior:'smooth'});});
+ on('[data-v173-delete]','click',async function(el){
+  var qn=state.questionnaires.find(function(x){return x.id===el.dataset.v173Delete});
+  if(!qn)return;el.disabled=true;
+  try{if(!await deleteQuestionnaire(qn))el.disabled=false}
+  catch(e){alert('לא ניתן למחוק שאלון: '+(e.message||e));render()}});
  on('[data-v173-estimate]','click',function(el){
   var resp=state.responses.find(function(x){return x.id===el.dataset.v173Estimate});
   var qn=resp&&state.questionnaires.find(function(x){return x.id===resp.questionnaire_id});
@@ -19289,9 +19338,11 @@ function mount(){
 if(document.readyState==='loading')
  document.addEventListener('DOMContentLoaded',mount);else mount();
 
-window.TreegerV173={version:173,builder:function(){return builder},
- setBuilder:function(b){builder=b;open=true;saveDraft();render()},
- openBuilder:function(){open=true;render()},
+window.TreegerV174={version:174,builder:function(){return builder},
+ setBuilder:function(b){builder=b;sections.builder=false;saveSections();saveDraft();render()},
+ openBuilder:function(){sections.builder=false;saveSections();render()},
+ deleteQuestionnaire:deleteQuestionnaire,
+ sections:function(){return sections},
  toItems:toItems,toQuestions:toQuestions,fromQuestionnaire:fromQuestionnaire,
  saveBuilder:saveBuilder,clearBuilder:clearBuilder,render:render,
  loadServer:loadServer,estimateLines:estimateLines,linesTotal:linesTotal,
@@ -19299,8 +19350,9 @@ window.TreegerV173={version:173,builder:function(){return builder},
  openEstimateFromResponse:openEstimateFromResponse,
  openPicker:openPicker,applyNode:applyNode,loadPriceNodes:loadPriceNodes,
  state:function(){return state}};
-window.TreegerV171=window.TreegerV173;
-window.TreegerV172=window.TreegerV173;
+window.TreegerV171=window.TreegerV174;
+window.TreegerV172=window.TreegerV174;
+window.TreegerV173=window.TreegerV174;
 })();
 </script>
 
