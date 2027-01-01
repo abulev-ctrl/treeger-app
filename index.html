@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v170</title>
+<title>Treeger v171</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -8955,7 +8955,7 @@ q('#v98AllClientsBtn')?.addEventListener('click',async()=>{q('#v98AllClientsModa
 (function(){
  'use strict';
  const AUX_DATABASES=[{name:'TreegerProjectFiles',store:'files',index:'projectId'},{name:'TreegerCRMPhotos',store:'photos',index:'clientId'},{name:'TreegerPersonalDocuments',store:'documents',index:'category'}];
- const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key);
+ const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key);
  function readAuxiliary(){
   const result={};
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(auxiliaryKey(key))result[key]=localStorage.getItem(key)}}catch(error){if(dbBackend==='localStorage')throw error}
@@ -16803,7 +16803,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=170;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=171;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17637,7 +17637,7 @@ async function pushBackupInner(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:170,device_id:deviceId()}});
+        app_version:171,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17872,7 +17872,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:170,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:171,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
@@ -18390,7 +18390,7 @@ try{
  if(!window.__v168LsHook){
   window.__v168LsHook=true;
   var skip=function(k){return !/^treeger/i.test(String(k||''))
-   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)||/^treeger:v170:/i.test(k)
+   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)||/^treeger:v170:/i.test(k)||/^treeger:v171:/i.test(k)
    ||k==='treeger:pending-draft-v113'||k==='treeger-v60-safety-backup'};
   var proto=window.Storage&&Storage.prototype;
   if(proto){
@@ -18675,5 +18675,462 @@ window.TreegerV169={version:169,bucket:BUCKET,preparePush:preparePush,
  state:readState,hashOf:hashOf,pathFor:pathFor};
 })();
 </script>
+<style id="treeger-v171-style">
+/* v171: client questionnaires (שאלונים) */
+#questionnairesView .v171-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#questionnairesView .v171-actions .btn{min-height:44px}
+.v171-q-row{display:grid;grid-template-columns:auto minmax(0,1fr) 76px 92px 86px;gap:6px;align-items:center;padding:6px 2px;border-top:1px solid var(--line)}
+.v171-q-row input[type=number]{min-height:40px;padding:4px 6px;font-size:16px;text-align:center;font-variant-numeric:tabular-nums;width:100%;box-sizing:border-box}
+.v171-q-row input[type=text]{min-height:40px;padding:4px 6px;font-size:15px;width:100%;box-sizing:border-box}
+.v171-q-row .v171-q-sum{font-weight:800;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.v171-q-row.v171-off{opacity:.45}
+.v171-q-head{display:grid;grid-template-columns:auto minmax(0,1fr) 76px 92px 86px;gap:6px;font-size:11px;color:var(--muted);font-weight:700;padding:0 2px 3px}
+.v171-group{margin-top:14px;font-weight:800}
+.v171-card-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 2px;border-top:1px solid var(--line)}
+.v171-card-row .v171-grow{flex:1;min-width:160px}
+.v171-card-row .btn{min-height:44px}
+.v171-link{word-break:break-all;font-size:13px;color:var(--muted)}
+.v171-total{font-size:17px;font-weight:800;margin-top:12px}
+.v171-answer-line{display:flex;justify-content:space-between;gap:10px;padding:5px 2px;border-top:1px solid var(--line);font-size:15px}
+.v171-included{font-size:12px;color:var(--muted);font-weight:700}
+@media(max-width:560px){.v171-q-row,.v171-q-head{grid-template-columns:auto minmax(0,1fr) 62px 78px 70px}}
+</style>
+<script id="treeger-v171-questionnaires">
+(function(){
+'use strict';
+/* v171 (Alexey, 2027-01-01): client questionnaires. First template is
+   מחירון אביב (smart-home / house build, 41 lines, prices ex-VAT,
+   total at Aviv quantities 126,946). The owner edits prices and
+   quantities here, creates a questionnaire on the server and sends
+   the client a token link (q.html, no sign-in). Answers come back to
+   this tab and become a NEW estimate draft for confirmation; existing
+   projects are never touched. Zero-price Aviv lines are shown as
+   included in הזנות כח ותאורה, not invented. */
+var q=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+var num=function(v){var n=Number(String(v==null?'':v).replace(',','.'));return isFinite(n)?n:0};
+var money=function(n){return Math.round(num(n)).toLocaleString('he-IL')+' ₪'};
+
+/* name, qty at Aviv, price ex-VAT, group */
+var AVIV=[
+ ['אופיס 6',5,800,'נקודות ושקעים'],
+ ['קוברה',4,400,'נקודות ושקעים'],
+ ['נקודת תקשורת',47,220,'נקודות ושקעים'],
+ ['USB + שקע יחיד + שקע דו פיני',4,500,'נקודות ושקעים'],
+ ['שקע כפול',10,250,'נקודות ושקעים'],
+ ['שקע יחיד',12,250,'נקודות ושקעים'],
+ ['שקע כח כפול מוגן מים',6,370,'נקודות ושקעים'],
+ ['שקע כח יחיד',3,350,'נקודות ושקעים'],
+ ['שקע תלת פאזי 3*16',1,400,'נקודות ושקעים'],
+ ['שקע כפול מוגן מים',2,270,'נקודות ושקעים'],
+ ['שקע כח מוגן מים',2,365,'נקודות ושקעים'],
+ ['שקע יחיד מוגן מים',3,265,'נקודות ושקעים'],
+ ['מתג תריס',4,0,'תאורה ומתגים'],
+ ['מתג מחליף',32,0,'תאורה ומתגים'],
+ ['מתג יחיד',24,0,'תאורה ומתגים'],
+ ['נקודת מאור',36,0,'תאורה ומתגים'],
+ ['נקודת מאור 2',8,190,'תאורה ומתגים'],
+ ['ונטה הדלקה ושקע',3,0,'תאורה ומתגים'],
+ ['נקודת מאור דרך שנאי',4,0,'תאורה ומתגים'],
+ ['מתג צלב',3,0,'תאורה ומתגים'],
+ ['פעמון דלת',1,1,'תאורה ומתגים'],
+ ['הזנות כח ותאורה',74,350,'לוחות והזנות'],
+ ['לוח ראשי קומפלט',1,7000,'לוחות והזנות'],
+ ['הזנה ראשית',1,4600,'לוחות והזנות'],
+ ['לוח משני מוגן מים קומפלט כולל הזנה',1,4450,'לוחות והזנות'],
+ ['דוד',1,350,'לוחות והזנות'],
+ ['עם מפסק פקט 25Xהזנה 3',1,800,'לוחות והזנות'],
+ ['עם מפסק פקט 16Xהזנה 3',2,600,'לוחות והזנות'],
+ ['ספק כח',2,1400,'בית חכם'],
+ ['בקר קול מאסטר',1,10300,'בית חכם'],
+ ['בקר 24',1,3800,'בית חכם'],
+ ['בקר 12',1,2500,'בית חכם'],
+ ['בקר שליטה מאפליקציה',1,3000,'בית חכם'],
+ ["לחצן טאצ' 6",15,1000,'בית חכם'],
+ ["לחצן טאצ' 8",1,1200,'בית חכם'],
+ ["לחצן טאצ' 12",2,1400,'בית חכם'],
+ ['כבל ירוק',3,100,'בית חכם'],
+ ['נקודת מאור גינה',0,250,'גינה וחוץ'],
+ ['נקודת מאור גינה 2',33,250,'גינה וחוץ'],
+ ['תכנות ועבודה',1,2000,'עבודה']
+];
+function templateItems(){
+ return AVIV.map(function(r,i){return{id:'aviv-'+(i+1),name:r[0],qty:r[1],price:r[2],
+  group:r[3],enabled:true,included:r[2]===0}});
+}
+function templateTotal(items){
+ return (items||[]).reduce(function(s,it){
+  return s+(it.enabled===false?0:num(it.qty)*num(it.price))},0);
+}
+function buildQuestions(items){
+ var qs=[
+  {id:'client_name',type:'text',label:'שם מלא',required:true,group:'פרטי הלקוח'},
+  {id:'client_phone',type:'tel',label:'טלפון',required:true,group:'פרטי הלקוח'},
+  {id:'address',type:'text',label:'כתובת העבודה',group:'פרטי הלקוח'}
+ ];
+ (items||[]).forEach(function(it){
+  if(it.enabled===false)return;
+  qs.push({id:'item:'+it.id,type:'number',label:it.name,group:it.group||'',
+   included:!!it.included});
+ });
+ qs.push({id:'notes',type:'textarea',label:'הערות / בקשות מיוחדות',group:'הערות'});
+ return qs;
+}
+/* Answers -> estimate lines. Only enabled items the client counted;
+   included zero-price lines stay visible at 0. */
+function estimateLines(items,answers){
+ answers=answers||{};
+ var lines=[];
+ (items||[]).forEach(function(it){
+  if(it.enabled===false)return;
+  var qty=num(answers['item:'+it.id]);
+  if(!(qty>0))return;
+  lines.push({name:it.name+(it.included?' (כלול במחיר ההזנות)':''),
+   qty:qty,price:num(it.price),itemId:it.id});
+ });
+ return lines;
+}
+function linesTotal(lines){
+ return (lines||[]).reduce(function(s,l){return s+num(l.qty)*num(l.price)},0);
+}
+function newToken(){
+ var a=new Uint8Array(24);
+ if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
+ else for(var i=0;i<a.length;i++)a[i]=Math.floor(Math.random()*256);
+ return Array.prototype.map.call(a,function(b){
+  return ('0'+b.toString(16)).slice(-2)}).join('');
+}
+function clientLink(token){
+ var base='https://abulev-ctrl.github.io/treeger-app/';
+ if(location.protocol==='https:'||location.protocol==='http:')
+  base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,'');
+ return base+'q.html?t='+encodeURIComponent(token);
+}
+
+/* ---------- server ---------- */
+function cfg(){
+ var c=null;
+ try{c=JSON.parse(localStorage.getItem('treeger:v158:serverConfig')||'null')}catch(e){}
+ if(c&&c.url&&c.anonKey)return c;
+ if(window.TreegerV158&&window.TreegerV158.config)return window.TreegerV158.config();
+ return null;
+}
+function session(){
+ try{return JSON.parse(localStorage.getItem('treeger:v158:session')||'null')}catch(e){return null}
+}
+function user(){
+ if(window.TreegerV158&&window.TreegerV158.currentUser)return window.TreegerV158.currentUser();
+ var s=session();return s&&s.user?s.user:null;
+}
+async function api(path,opts){
+ opts=opts||{};
+ var c=cfg();if(!c)throw new Error('השרת לא הוגדר');
+ if(window.TreegerV158&&window.TreegerV158.refreshSession)
+  try{await window.TreegerV158.refreshSession()}catch(e){}
+ var s=session();
+ var headers={'apikey':c.anonKey,'Content-Type':'application/json'};
+ if(s&&s.access_token)headers['Authorization']='Bearer '+s.access_token;
+ Object.keys(opts.headers||{}).forEach(function(k){headers[k]=opts.headers[k]});
+ var f=window.__treegerV158Fetch||window.fetch;
+ var res=await f(c.url.replace(/\/+$/,'')+path,{method:opts.method||'GET',
+  headers:headers,body:opts.body==null?undefined:JSON.stringify(opts.body)});
+ var text=await res.text();var data=null;
+ try{data=text?JSON.parse(text):null}catch(e){}
+ if(!res.ok)throw new Error((data&&(data.message||data.msg||data.error_description||data.error))
+  ||('שגיאת שרת '+res.status));
+ return data;
+}
+
+/* ---------- state ---------- */
+var DRAFT_KEY='treeger:v171:templateDraft';
+var state={items:templateItems(),questionnaires:[],responses:[],
+ selectedId:'',loaded:false,error:''};
+try{
+ var draft=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');
+ if(draft&&Array.isArray(draft.items)&&draft.items.length)state.items=draft.items;
+}catch(e){}
+function saveDraft(){
+ try{localStorage.setItem(DRAFT_KEY,JSON.stringify({items:state.items}))}catch(e){}
+}
+function selected(){
+ return state.questionnaires.find(function(x){return x.id===state.selectedId})||null;
+}
+
+async function loadServer(){
+ state.error='';
+ if(!user()){state.loaded=false;render();return}
+ try{
+  var qs=await api('/rest/v1/questionnaires?select=*&order=created_at.desc');
+  var rs=await api('/rest/v1/questionnaire_responses?select=*&order=created_at.desc&limit=100');
+  state.questionnaires=Array.isArray(qs)?qs:[];
+  state.responses=Array.isArray(rs)?rs:[];
+  state.loaded=true;
+ }catch(e){state.error=e.message||String(e)}
+ render();
+}
+async function createQuestionnaire(){
+ var u=user();
+ if(!u){alert('צריך להתחבר עם Google כדי ליצור שאלון');return null}
+ var title=(q('#v171Title')&&q('#v171Title').value.trim())||'שאלון בית חכם — מחירון אביב';
+ var body={owner_id:u.id,token:newToken(),title:title,template_key:'aviv',
+  questions:buildQuestions(state.items),items:state.items,is_active:true};
+ var rows=await api('/rest/v1/questionnaires',{method:'POST',
+  headers:{'Prefer':'return=representation'},body:body});
+ var created=Array.isArray(rows)?rows[0]:rows;
+ if(created){state.selectedId=created.id;await loadServer();state.selectedId=created.id;render()}
+ return created;
+}
+async function saveEdits(){
+ var sel=selected();
+ if(!sel){saveDraft();alert('השינויים נשמרו כתבנית במכשיר. ליצירת שאלון ללקוח לחץ «צור שאלון ושלח ללקוח»');render();return}
+ var title=(q('#v171Title')&&q('#v171Title').value.trim())||sel.title;
+ await api('/rest/v1/questionnaires?id=eq.'+encodeURIComponent(sel.id),
+  {method:'PATCH',headers:{'Prefer':'return=minimal'},
+   body:{title:title,items:state.items,questions:buildQuestions(state.items),
+    updated_at:new Date().toISOString()}});
+ await loadServer();
+ alert('השאלון עודכן');
+}
+async function shareLink(qn){
+ var link=clientLink(qn.token);
+ var text='שלום, אשמח שתמלא/י שאלון קצר כדי שאכין הצעת מחיר מדויקת: '+link;
+ if(navigator.share){
+  try{await navigator.share({title:qn.title,text:text,url:link});return link}catch(e){}
+ }
+ try{await navigator.clipboard.writeText(link);alert('הקישור הועתק. שלח אותו ללקוח בוואטסאפ:\n'+link)}
+ catch(e){prompt('העתק את הקישור ללקוח:',link)}
+ return link;
+}
+
+/* Response -> NEW estimate draft in the calculator. Nothing is saved
+   as a project until Alexey presses שמור הצעה there. */
+function openEstimateFromResponse(qn,resp){
+ var answers=(resp&&resp.answers)||{};
+ var lines=estimateLines(qn.items,answers);
+ if(!lines.length){alert('בתשובה אין כמויות, אין ממה לבנות הצעה');return null}
+ var client=resp.client_name||answers.client_name||'';
+ var phone=resp.client_phone||answers.client_phone||'';
+ var calcClient=q('#calcClient');
+ var hasDraft=(calcClient&&calcClient.value.trim())
+  ||(typeof calcItems!=='undefined'&&calcItems.length);
+ if(hasDraft&&!confirm('במחשבון יש טיוטה קיימת. להחליף אותה בטיוטה מהשאלון?'))return null;
+ var vatRate=18;
+ try{if(typeof appSettings!=='undefined'&&num(appSettings.defaultVat)>0)
+  vatRate=num(appSettings.defaultVat)}catch(e){}
+ var note=['נבנה מתשובת שאלון: '+qn.title,
+  phone?'טלפון: '+phone:'',
+  answers.notes?'הערות הלקוח: '+answers.notes:'',
+  'המחירים ללא מע״מ לפי מחירון אביב.'].filter(Boolean).join('\n');
+ var items=lines.map(function(l){
+  return{id:(typeof uid==='function'?uid():'q-'+Math.random().toString(36).slice(2,9)),
+   nodeId:null,name:l.name,price:l.price,qty:l.qty,hours:0,materials:[],custom:true};
+ });
+ if(typeof loadEstimate==='function'){
+  loadEstimate({projectId:'',client:client,project:'בית חכם — שאלון',
+   address:answers.address||'',status:'not_taken',
+   vatRate:vatRate,vatMode:'before',quotePriceMode:'combined',
+   discountRate:0,note:note,items:items});
+ }else if(typeof setView==='function')setView('calcView');
+ if(typeof saveCurrentDraft==='function')saveCurrentDraft();
+ return{lines:lines,totalExVat:linesTotal(lines),vatRate:vatRate};
+}
+
+/* ---------- rendering ---------- */
+function itemsHtml(){
+ var html='',group=null;
+ state.items.forEach(function(it,i){
+  if(it.group!==group){group=it.group;html+='<div class="v171-group">'+esc(group)+'</div>'}
+  html+='<div class="v171-q-row'+(it.enabled===false?' v171-off':'')+'" data-v171-row="'+i+'">'
+   +'<input type="checkbox" data-v171-enabled="'+i+'" '+(it.enabled===false?'':'checked')
+   +' aria-label="כלול בשאלון">'
+   +'<span><input type="text" data-v171-name="'+i+'" value="'+esc(it.name)+'" aria-label="שם הפריט">'
+   +(it.included?'<span class="v171-included">כלול במחיר ההזנות (0 ₪ במחירון אביב)</span>':'')
+   +'</span>'
+   +'<input type="number" min="0" step="1" data-v171-qty="'+i+'" value="'+esc(it.qty)+'" aria-label="כמות ברירת מחדל">'
+   +'<input type="number" min="0" step="1" data-v171-price="'+i+'" value="'+esc(it.price)+'" aria-label="מחיר ללא מע״מ">'
+   +'<span class="v171-q-sum" data-v171-sum="'+i+'">'
+   +money(it.enabled===false?0:num(it.qty)*num(it.price))+'</span></div>';
+ });
+ return html;
+}
+function questionnairesHtml(){
+ if(!user())return '<div class="empty">צריך להתחבר עם Google כדי ליצור שאלונים ולקבל תשובות. התבנית למטה ניתנת לעריכה גם בלי חיבור.</div>';
+ if(state.error)return '<div class="empty">שגיאת שרת: '+esc(state.error)+'</div>';
+ if(!state.loaded)return '<div class="empty">טוען שאלונים מהשרת…</div>';
+ if(!state.questionnaires.length)
+  return '<div class="empty">עדיין אין שאלונים. ערוך את התבנית ולחץ «צור שאלון ושלח ללקוח».</div>';
+ return state.questionnaires.map(function(qn){
+  var count=state.responses.filter(function(r){return r.questionnaire_id===qn.id}).length;
+  return '<div class="v171-card-row"><div class="v171-grow"><strong>'+esc(qn.title)+'</strong>'
+   +'<div class="muted">נוצר: '+esc(String(qn.created_at||'').slice(0,10))
+   +' · תשובות: '+count+(qn.is_active?'':' · מושבת')+'</div>'
+   +'<div class="v171-link">'+esc(clientLink(qn.token))+'</div></div>'
+   +'<button type="button" class="btn success" data-v171-share="'+esc(qn.id)+'">שלח ללקוח</button>'
+   +'<button type="button" class="btn ghost" data-v171-edit="'+esc(qn.id)+'">ערוך</button>'
+   +'</div>';
+ }).join('');
+}
+function responsesHtml(){
+ if(!user()||!state.loaded)return '';
+ if(!state.responses.length)return '<div class="empty">עדיין לא התקבלו תשובות.</div>';
+ return state.responses.map(function(resp){
+  var qn=state.questionnaires.find(function(x){return x.id===resp.questionnaire_id});
+  var answers=resp.answers||{};
+  var lines=qn?estimateLines(qn.items,answers):[];
+  var detail=lines.map(function(l){
+   return '<div class="v171-answer-line"><span>'+esc(l.name)+' × '+esc(l.qty)
+    +'</span><strong>'+money(l.qty*l.price)+'</strong></div>'}).join('');
+  return '<div class="card" style="margin-top:10px"><strong>'
+   +esc(resp.client_name||answers.client_name||'לקוח ללא שם')+'</strong>'
+   +'<div class="muted">'+esc(qn?qn.title:'שאלון')+' · '
+   +esc(String(resp.created_at||'').replace('T',' ').slice(0,16))
+   +((resp.client_phone||answers.client_phone)?' · '+esc(resp.client_phone||answers.client_phone):'')
+   +(answers.address?' · '+esc(answers.address):'')+'</div>'
+   +(answers.notes?'<div style="margin-top:6px">'+esc(answers.notes)+'</div>':'')
+   +detail
+   +'<div class="v171-total">סה״כ ללא מע״מ: '+money(linesTotal(lines))+'</div>'
+   +'<div class="v171-actions"><button type="button" class="btn success" data-v171-estimate="'
+   +esc(resp.id)+'">צור הצעת מחיר מהתשובות</button></div></div>';
+ }).join('');
+}
+function render(){
+ var host=q('#v171Body');if(!host)return;
+ var sel=selected();
+ host.innerHTML=
+  '<div class="card"><h2 style="margin-top:0">שאלונים ללקוח</h2>'
+  +'<p class="muted">שולחים ללקוח קישור, הוא עונה מהטלפון בלי הרשמה, '
+  +'והתשובות מגיעות לכאן. מהתשובות בונים טיוטת הצעת מחיר חדשה לאישורך. '
+  +'המחירים ללא מע״מ.</p>'
+  +'<div class="v171-actions"><button type="button" class="btn ghost" id="v171Refresh">רענון מהשרת</button></div>'
+  +questionnairesHtml()+'</div>'
+  +'<div class="card"><h3 style="margin-top:0">תבנית: בית חכם / בניית בית (מחירון אביב)</h3>'
+  +'<label>כותרת השאלון<input id="v171Title" type="text" value="'
+  +esc(sel?sel.title:'שאלון בית חכם — מחירון אביב')+'"></label>'
+  +'<p class="muted">כמות = ברירת המחדל ממחירון אביב, לבדיקת הסכום. '
+  +'הלקוח ממלא כמויות משלו. פריטים ב־0 ₪ כלולים במחיר ההזנות.</p>'
+  +'<div class="v171-q-head"><span></span><span>פריט</span><span>כמות</span>'
+  +'<span>מחיר ₪</span><span>סכום</span></div>'
+  +itemsHtml()
+  +'<div class="v171-total" id="v171TemplateTotal">סה״כ התבנית ללא מע״מ: '
+  +money(templateTotal(state.items))+'</div>'
+  +'<div class="v171-actions">'
+  +'<button type="button" class="btn success" id="v171Create">צור שאלון ושלח ללקוח</button>'
+  +'<button type="button" class="btn" id="v171Save">שמור שינויים</button>'
+  +'<button type="button" class="btn ghost" id="v171Reset">אפס למחירון אביב</button>'
+  +'</div></div>'
+  +'<div class="card"><h3 style="margin-top:0">תשובות שהתקבלו</h3>'
+  +responsesHtml()+'</div>';
+ bind();
+}
+function refreshTotals(){
+ var t=q('#v171TemplateTotal');
+ if(t)t.textContent='סה״כ התבנית ללא מע״מ: '+money(templateTotal(state.items));
+ state.items.forEach(function(it,i){
+  var s=q('[data-v171-sum="'+i+'"]');
+  if(s)s.textContent=money(it.enabled===false?0:num(it.qty)*num(it.price));
+  var row=q('[data-v171-row="'+i+'"]');
+  if(row)row.classList.toggle('v171-off',it.enabled===false);
+ });
+}
+function bind(){
+ var host=q('#v171Body');if(!host)return;
+ host.querySelectorAll('[data-v171-enabled]').forEach(function(el){
+  el.addEventListener('change',function(){
+   state.items[Number(el.dataset.v171Enabled)].enabled=el.checked;
+   saveDraft();refreshTotals();});});
+ host.querySelectorAll('[data-v171-name]').forEach(function(el){
+  el.addEventListener('input',function(){
+   state.items[Number(el.dataset.v171Name)].name=el.value;saveDraft();});});
+ host.querySelectorAll('[data-v171-qty]').forEach(function(el){
+  el.addEventListener('input',function(){
+   state.items[Number(el.dataset.v171Qty)].qty=num(el.value);
+   saveDraft();refreshTotals();});});
+ host.querySelectorAll('[data-v171-price]').forEach(function(el){
+  el.addEventListener('input',function(){
+   var it=state.items[Number(el.dataset.v171Price)];
+   it.price=num(el.value);it.included=it.price===0;
+   saveDraft();refreshTotals();});});
+ var create=q('#v171Create');
+ if(create)create.addEventListener('click',async function(){
+  create.disabled=true;
+  try{var qn=await createQuestionnaire();if(qn)await shareLink(qn)}
+  catch(e){alert('לא ניתן ליצור שאלון: '+(e.message||e))}
+  create.disabled=false;});
+ var save=q('#v171Save');
+ if(save)save.addEventListener('click',function(){
+  saveEdits().catch(function(e){alert('לא ניתן לשמור: '+(e.message||e))});});
+ var reset=q('#v171Reset');
+ if(reset)reset.addEventListener('click',function(){
+  if(!confirm('לאפס את התבנית למחירון אביב המקורי?'))return;
+  state.items=templateItems();state.selectedId='';saveDraft();render();});
+ var refresh=q('#v171Refresh');
+ if(refresh)refresh.addEventListener('click',loadServer);
+ host.querySelectorAll('[data-v171-share]').forEach(function(el){
+  el.addEventListener('click',function(){
+   var qn=state.questionnaires.find(function(x){return x.id===el.dataset.v171Share});
+   if(qn)shareLink(qn);});});
+ host.querySelectorAll('[data-v171-edit]').forEach(function(el){
+  el.addEventListener('click',function(){
+   var qn=state.questionnaires.find(function(x){return x.id===el.dataset.v171Edit});
+   if(!qn)return;
+   state.selectedId=qn.id;
+   state.items=JSON.parse(JSON.stringify(qn.items||[]));
+   render();
+   var t=q('#v171Title');if(t)t.scrollIntoView({behavior:'smooth'});});});
+ host.querySelectorAll('[data-v171-estimate]').forEach(function(el){
+  el.addEventListener('click',function(){
+   var resp=state.responses.find(function(x){return x.id===el.dataset.v171Estimate});
+   var qn=resp&&state.questionnaires.find(function(x){return x.id===resp.questionnaire_id});
+   if(qn&&resp)openEstimateFromResponse(qn,resp);});});
+}
+
+/* ---------- mount: menu entry, home tile, view ---------- */
+function mount(){
+ if(q('#questionnairesView'))return;
+ var menu=q('#menu');
+ if(menu&&!q('#menu [data-view="questionnairesView"]')){
+  var b=document.createElement('button');
+  b.dataset.view='questionnairesView';b.textContent='שאלונים ללקוח';
+  var settings=menu.querySelector('[data-view="settingsView"]');
+  menu.insertBefore(b,settings||null);
+  b.addEventListener('click',function(){
+   if(typeof setView==='function')setView('questionnairesView');});
+ }
+ var grid=q('.home-grid');
+ if(grid&&!q('[data-go="questionnairesView"]')){
+  var tile=document.createElement('button');
+  tile.className='home-tile';tile.dataset.go='questionnairesView';tile.type='button';
+  tile.innerHTML='<span class="v121-tile-icon" aria-hidden="true">'
+   +'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" '
+   +'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+   +'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></span>'
+   +'<strong>שאלונים ללקוח</strong>';
+  tile.addEventListener('click',function(){
+   if(typeof setView==='function')setView('questionnairesView');});
+  grid.appendChild(tile);
+ }
+ var section=document.createElement('section');
+ section.className='view';section.id='questionnairesView';
+ section.innerHTML='<div id="v171Body"></div>';
+ var main=q('main');
+ if(main)main.appendChild(section);
+ render();
+ /* Refresh answers whenever the tab is opened. */
+ new MutationObserver(function(){
+  if(section.classList.contains('active'))loadServer();
+ }).observe(section,{attributes:true,attributeFilter:['class']});
+}
+if(document.readyState==='loading')
+ document.addEventListener('DOMContentLoaded',mount);else mount();
+
+window.TreegerV171={version:171,templateItems:templateItems,
+ templateTotal:templateTotal,buildQuestions:buildQuestions,
+ estimateLines:estimateLines,linesTotal:linesTotal,newToken:newToken,
+ clientLink:clientLink,createQuestionnaire:createQuestionnaire,
+ loadServer:loadServer,openEstimateFromResponse:openEstimateFromResponse,
+ state:function(){return state},render:render,AVIV:AVIV};
+})();
+</script>
+
 </body>
 </html>

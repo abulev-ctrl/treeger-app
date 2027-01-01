@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>שאלון ללקוח — Treeger</title>
+<meta name="theme-color" content="#0f766e">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#eef3f8;color:#172638}
+main{max-width:640px;margin:0 auto;padding:16px 12px 40px}
+.card{background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 8px 28px rgba(23,38,56,.08)}
+h1{font-size:22px;margin:0 0 6px}
+h2{font-size:17px;margin:18px 0 8px}
+.muted{color:#536579;font-size:14px;line-height:1.5}
+label{display:block;font-weight:650;margin:12px 0 4px}
+input,textarea{width:100%;min-height:46px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:#fff;color:#172638}
+textarea{min-height:90px;resize:vertical}
+.q-row{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #e5edf5}
+.q-row label{margin:0;font-weight:600}
+.q-row input{text-align:center}
+.included{font-size:12px;color:#536579;font-weight:700;display:block}
+button{width:100%;min-height:52px;border:0;border-radius:12px;background:#0f766e;color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin-top:14px}
+button:disabled{opacity:.55}
+.error{color:#b52c3b;font-weight:700}
+.thanks{text-align:center;padding:36px 16px}
+.thanks .big{font-size:44px}
+footer{text-align:center;font-size:12px;opacity:.55;padding:10px}
+</style>
+</head>
+<body>
+<main>
+<div class="card" id="box">
+<h1 id="title">שאלון ללקוח</h1>
+<p class="muted" id="intro">טוען את השאלון…</p>
+<div id="form"></div>
+<div class="error" id="error" role="alert"></div>
+<button type="button" id="submit" hidden>שליחת התשובות</button>
+</div>
+<footer>© 2026 Treeger</footer>
+</main>
+<script>
+(function(){
+'use strict';
+/* v171 client questionnaire page. No sign-in: the token in the link is
+   the only key, and the server answers only through RPC functions by
+   token. Prices are never sent to this page. Photo upload is not
+   offered here: anonymous storage upload would need its own safe
+   design, so it is deliberately deferred. */
+var SUPABASE_URL='https://eukcoecavppbvfmylpeh.supabase.co';
+var SUPABASE_KEY='sb_publishable_7wE4cJTH4WJqu8UnfPux1Q_5x_zfQkG';
+var token=new URLSearchParams(location.search).get('t')||'';
+var questions=[];
+var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+function fail(msg){
+ document.getElementById('intro').textContent='';
+ document.getElementById('error').textContent=msg;
+}
+async function rpc(name,body){
+ var f=window.__treegerV158Fetch||window.fetch;
+ var res=await f(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',
+  headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,
+   'Content-Type':'application/json'},
+  body:JSON.stringify(body)});
+ var text=await res.text();var data=null;
+ try{data=text?JSON.parse(text):null}catch(e){}
+ if(!res.ok)throw new Error((data&&(data.message||data.error))||('שגיאת שרת '+res.status));
+ return data;
+}
+function render(data){
+ document.getElementById('title').textContent=data.title||'שאלון ללקוח';
+ document.getElementById('intro').textContent=
+  'מלא/י את הפרטים והכמויות. אם פריט לא נדרש, השאר/י ריק או 0. '
+  +'התשובות יישלחו ישירות לחשמלאי להכנת הצעת מחיר.';
+ questions=Array.isArray(data.questions)?data.questions:[];
+ var html='',group=null;
+ questions.forEach(function(q,i){
+  if(q.group&&q.group!==group){group=q.group;html+='<h2>'+esc(group)+'</h2>'}
+  var id='q-'+i;
+  if(q.type==='number'){
+   html+='<div class="q-row"><label for="'+id+'">'+esc(q.label)
+    +(q.included?'<span class="included">כלול במחיר ההזנות</span>':'')
+    +'</label><input id="'+id+'" data-qid="'+esc(q.id)
+    +'" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div>';
+  }else if(q.type==='textarea'){
+   html+='<label for="'+id+'">'+esc(q.label)+'</label><textarea id="'+id
+    +'" data-qid="'+esc(q.id)+'"></textarea>';
+  }else{
+   html+='<label for="'+id+'">'+esc(q.label)+(q.required?' *':'')
+    +'</label><input id="'+id+'" data-qid="'+esc(q.id)+'" type="'
+    +(q.type==='tel'?'tel':'text')+'"'
+    +(q.type==='tel'?' autocomplete="tel"':'')
+    +(q.id==='client_name'?' autocomplete="name"':'')
+    +(q.id==='address'?' autocomplete="street-address"':'')+'>';
+  }
+ });
+ document.getElementById('form').innerHTML=html;
+ document.getElementById('submit').hidden=false;
+}
+async function load(){
+ if(!token||token.length<24){fail('הקישור לא תקין. בקש/י מהחשמלאי קישור חדש.');return}
+ try{
+  var data=await rpc('get_questionnaire_by_token',{p_token:token});
+  if(!data){fail('השאלון לא נמצא או הושבת. בקש/י מהחשמלאי קישור חדש.');return}
+  render(data);
+ }catch(e){fail('לא ניתן לטעון את השאלון. בדוק/י חיבור לאינטרנט ונסה/י שוב.')}
+}
+document.getElementById('submit').addEventListener('click',async function(){
+ var btn=this;btn.disabled=true;
+ document.getElementById('error').textContent='';
+ var answers={};
+ document.querySelectorAll('[data-qid]').forEach(function(el){
+  var v=el.value.trim();
+  if(el.type==='number')answers[el.dataset.qid]=v===''?0:Number(v);
+  else answers[el.dataset.qid]=v;
+ });
+ if(!answers.client_name||!answers.client_phone){
+  fail('צריך למלא שם וטלפון כדי שהחשמלאי יוכל לחזור אליך.');
+  btn.disabled=false;return;
+ }
+ try{
+  await rpc('submit_questionnaire_response',{
+   p_token:token,p_answers:answers,
+   p_client_name:answers.client_name,p_client_phone:answers.client_phone});
+  document.getElementById('box').innerHTML=
+   '<div class="thanks"><div class="big">✓</div><h1>תודה!</h1>'
+   +'<p class="muted">התשובות נשלחו לחשמלאי. הוא יחזור אליך עם הצעת מחיר.</p></div>';
+ }catch(e){
+  fail('השליחה נכשלה. בדוק/י חיבור לאינטרנט ונסה/י שוב.');
+  btn.disabled=false;
+ }
+});
+load();
+window.TreegerQ={rpc:rpc,render:render,
+ questions:function(){return questions}};
+})();
+</script>
+</body>
+</html>
