@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v174</title>
+<title>Treeger v175</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -8955,7 +8955,7 @@ q('#v98AllClientsBtn')?.addEventListener('click',async()=>{q('#v98AllClientsModa
 (function(){
  'use strict';
  const AUX_DATABASES=[{name:'TreegerProjectFiles',store:'files',index:'projectId'},{name:'TreegerCRMPhotos',store:'photos',index:'clientId'},{name:'TreegerPersonalDocuments',store:'documents',index:'category'}];
- const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key)&&!/^treeger:v173:/.test(key)&&!/^treeger:v174:/.test(key);
+ const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key)&&!/^treeger:v173:/.test(key)&&!/^treeger:v174:/.test(key)&&!/^treeger:v175:/.test(key);
  function readAuxiliary(){
   const result={};
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(auxiliaryKey(key))result[key]=localStorage.getItem(key)}}catch(error){if(dbBackend==='localStorage')throw error}
@@ -16803,7 +16803,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=174;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=175;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17637,7 +17637,7 @@ async function pushBackupInner(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:174,device_id:deviceId()}});
+        app_version:175,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17872,7 +17872,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:174,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:175,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
@@ -18390,7 +18390,7 @@ try{
  if(!window.__v168LsHook){
   window.__v168LsHook=true;
   var skip=function(k){return !/^treeger/i.test(String(k||''))
-   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)||/^treeger:v170:/i.test(k)||/^treeger:v171:/i.test(k)||/^treeger:v172:/i.test(k)||/^treeger:v173:/i.test(k)||/^treeger:v174:/i.test(k)
+   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)||/^treeger:v170:/i.test(k)||/^treeger:v171:/i.test(k)||/^treeger:v172:/i.test(k)||/^treeger:v173:/i.test(k)||/^treeger:v174:/i.test(k)||/^treeger:v175:/i.test(k)
    ||k==='treeger:pending-draft-v113'||k==='treeger-v60-safety-backup'};
   var proto=window.Storage&&Storage.prototype;
   if(proto){
@@ -18678,16 +18678,25 @@ window.TreegerV169={version:169,bucket:BUCKET,preparePush:preparePush,
 
 
 
-<style id="treeger-v174-style">
-/* v174: delete questionnaire + every section collapses. v173: one card;
+
+<style id="treeger-v175-style">
+/* v175: category name full-width row (Alexey screenshot 2027-01-01:
+   name was squeezed to «קט» by toggle/count/move/delete buttons).
+   v174: delete questionnaire + every section collapses. v173: one card;
    builder with collapsible categories/questions and מהמחירון picker. */
 #questionnairesView .v173-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 #questionnairesView .v173-actions .btn{min-height:44px}
-#questionnairesView .v173-head{display:flex;align-items:center;gap:8px}
-#questionnairesView .v173-head h2{flex:1;margin:0}
+#questionnairesView .v173-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#questionnairesView .v173-head h2{flex:1;min-width:140px;margin:0;overflow-wrap:anywhere}
+#v173Title{display:block;width:100%;box-sizing:border-box;min-height:48px;
+ padding:8px;font-size:16px;margin-top:6px}
 .v173-cat{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:12px}
-.v173-cat-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:6px;align-items:center}
-.v173-cat-head input{min-height:44px;padding:6px 8px;font-size:16px;width:100%;box-sizing:border-box}
+.v173-cat-head{display:block}
+.v173-cat-head textarea{display:block;min-height:48px;padding:8px;font-size:16px;
+ font-weight:700;width:100%;box-sizing:border-box;resize:vertical;line-height:1.4;
+ overflow-wrap:anywhere}
+.v173-cat-tools{display:flex;align-items:center;gap:6px;margin-top:6px}
+.v173-cat-tools .v173-cat-count{flex:1;min-width:0}
 .v173-cat-count{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
 .v173-q{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
 .v173-q-line{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;
@@ -18707,12 +18716,15 @@ window.TreegerV169={version:169,bucket:BUCKET,preparePush:preparePush,
 .v173-bottom .btn{flex:1;min-height:48px}
 .v173-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 2px;
  border-top:1px solid var(--line)}
-.v173-row .v173-grow{flex:1;min-width:160px}
+.v173-row .v173-grow{flex:1;min-width:min(220px,100%);overflow-wrap:anywhere}
 .v173-row .btn{min-height:44px}
 .v173-link{word-break:break-all;font-size:13px;color:var(--muted)}
-.v173-group{margin-top:14px;font-weight:800}
+.v173-group{margin-top:14px;font-weight:800;overflow-wrap:anywhere}
 .v173-answer-line{display:flex;justify-content:space-between;gap:10px;padding:5px 2px;
  border-top:1px solid var(--line);font-size:15px}
+.v173-answer-line>span{min-width:0;overflow-wrap:anywhere}
+.v173-answer-line>strong{white-space:nowrap}
+.v173-row strong,.v173-row .muted{overflow-wrap:anywhere}
 .v173-total{font-size:17px;font-weight:800;margin-top:12px}
 .v173-section{margin-top:18px}
 .v173-section>h3{margin:0 0 4px}
@@ -18737,11 +18749,11 @@ window.TreegerV169={version:169,bucket:BUCKET,preparePush:preparePush,
 .v173-picker-item .v173-grow{flex:1;min-width:0;overflow-wrap:anywhere}
 .v173-picker-item .v173-price{font-weight:800;white-space:nowrap}
 .v173-picker-path{font-size:13px;color:var(--muted)}
-@media(max-width:560px){.v173-q-edit{grid-template-columns:104px 84px auto auto;
- grid-template-areas:"label label label label" "type price pick del"}
+@media(max-width:560px){.v173-q-edit{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+ grid-template-areas:"label label label" "type price del" "pick pick pick"}
  .v173-q-edit .v173-move{display:none}}
 </style>
-<script id="treeger-v174-questionnaires">
+<script id="treeger-v175-questionnaires">
 (function(){
 'use strict';
 /* v173 (Alexey, 2027-01-01): questionnaires unified into ONE card.
@@ -19092,18 +19104,20 @@ function builderHtml(){
  builder.categories.forEach(function(cat,ci){
   var count=cat.questions.filter(function(x){return String(x.label||'').trim()}).length;
   html+='<div class="v173-cat"><div class="v173-cat-head">'
+   +'<textarea rows="1" data-v173-catname="'+ci
+   +'" placeholder="קטגוריה, למשל: שקעים / תאורה / מטבח" aria-label="שם הקטגוריה">'
+   +esc(cat.name)+'</textarea>'
+   +'<div class="v173-cat-tools">'
    +'<button type="button" class="btn ghost v173-icon" data-v173-cattoggle="'+ci
    +'" aria-expanded="'+(!cat.collapsed)+'" aria-label="כווץ או פתח קטגוריה">'
    +(cat.collapsed?'▸':'▾')+'</button>'
-   +'<input type="text" data-v173-catname="'+ci+'" value="'+esc(cat.name)
-   +'" placeholder="קטגוריה, למשל: שקעים / תאורה / מטבח" aria-label="שם הקטגוריה">'
    +'<span class="v173-cat-count">'+count+' שאלות</span>'
    +'<span class="v173-move"><button type="button" class="btn ghost v173-icon" data-v173-catup="'+ci
    +'" aria-label="הזז קטגוריה למעלה">↑</button>'
    +'<button type="button" class="btn ghost v173-icon" data-v173-catdown="'+ci
    +'" aria-label="הזז קטגוריה למטה">↓</button></span>'
    +'<button type="button" class="btn ghost v173-icon" data-v173-catdel="'+ci
-   +'" aria-label="מחק קטגוריה">✕</button></div>';
+   +'" aria-label="מחק קטגוריה">✕</button></div></div>';
   if(!cat.collapsed){
    cat.questions.forEach(function(qu,qi){html+=questionHtml(qu,ci,qi)});
    html+='<div class="v173-actions"><button type="button" class="btn ghost" data-v173-addq="'
@@ -19338,7 +19352,7 @@ function mount(){
 if(document.readyState==='loading')
  document.addEventListener('DOMContentLoaded',mount);else mount();
 
-window.TreegerV174={version:174,builder:function(){return builder},
+window.TreegerV175={version:175,builder:function(){return builder},
  setBuilder:function(b){builder=b;sections.builder=false;saveSections();saveDraft();render()},
  openBuilder:function(){sections.builder=false;saveSections();render()},
  deleteQuestionnaire:deleteQuestionnaire,
@@ -19350,9 +19364,10 @@ window.TreegerV174={version:174,builder:function(){return builder},
  openEstimateFromResponse:openEstimateFromResponse,
  openPicker:openPicker,applyNode:applyNode,loadPriceNodes:loadPriceNodes,
  state:function(){return state}};
-window.TreegerV171=window.TreegerV174;
-window.TreegerV172=window.TreegerV174;
-window.TreegerV173=window.TreegerV174;
+window.TreegerV171=window.TreegerV175;
+window.TreegerV172=window.TreegerV175;
+window.TreegerV173=window.TreegerV175;
+window.TreegerV174=window.TreegerV175;
 })();
 </script>
 
