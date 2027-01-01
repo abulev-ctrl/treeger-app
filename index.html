@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v168</title>
+<title>Treeger v169</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -8902,7 +8902,7 @@ q('#v98AllClientsBtn')?.addEventListener('click',async()=>{q('#v98AllClientsModa
 (function(){
  'use strict';
  const AUX_DATABASES=[{name:'TreegerProjectFiles',store:'files',index:'projectId'},{name:'TreegerCRMPhotos',store:'photos',index:'clientId'},{name:'TreegerPersonalDocuments',store:'documents',index:'category'}];
- const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key);
+ const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key);
  function readAuxiliary(){
   const result={};
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(auxiliaryKey(key))result[key]=localStorage.getItem(key)}}catch(error){if(dbBackend==='localStorage')throw error}
@@ -16750,7 +16750,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=168;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=169;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17555,12 +17555,23 @@ async function pushBackup(force){
 async function pushBackupInner(force){
  await refreshSession();
  var data=await window.TreegerV153.buildExportData();
+ /* v169: photos/files go to Storage one by one; the snapshot that
+    travels carries only references. A failed upload keeps its
+    base64 here and retries on the next sync. */
+ var prepared=null;
+ if(window.TreegerV169){
+  prepared=await window.TreegerV169.preparePush(data);
+  data=prepared.data;
+  data.checksum=await window.TreegerV153.checksumOf(data);
+ }
  var checksum=data.checksum&&data.checksum.fnv||'';
  var server=await serverBackupMeta();
  var decision=decideSync(
   {checksum:checksum,lastServerUpdatedAt:state().lastServerUpdatedAt,pendingPush:!!state().pendingPush},
   server);
- if(decision.action==='none'){setState({pendingPush:false,lastSyncAt:new Date().toISOString(),lastError:''});return decision}
+ if(decision.action==='none'){setState({pendingPush:false,lastSyncAt:new Date().toISOString(),lastError:''});
+  if(prepared)await window.TreegerV169.afterPush(prepared.refs,prepared.failed);
+  return decision}
  if(decision.action==='conflict'&&!force&&data.counts
   &&!data.counts.projects&&!data.counts.customers)
   return{action:'pull',reason:'local-empty'};
@@ -17573,11 +17584,12 @@ async function pushBackupInner(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:168,device_id:deviceId()}});
+        app_version:169,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
   lastChecksum:checksum});
+ if(prepared)await window.TreegerV169.afterPush(prepared.refs,prepared.failed);
  return{action:'push',reason:'uploaded',updated_at:row.updated_at};
 }
 async function pullBackup(){
@@ -17590,7 +17602,13 @@ async function pullBackupInner(){
  var rows=await api('/rest/v1/user_backups?select=payload,checksum,updated_at');
  if(!rows||!rows[0])throw new Error('אין עדיין נתונים בשרת לחשבון הזה');
  var row=rows[0];
- var result=await window.TreegerV153.importBackupData(row.payload,function(){return Promise.resolve('replace')});
+ var payload=row.payload,hydrated=null;
+ if(window.TreegerV169){
+  hydrated=await window.TreegerV169.hydrate(payload);
+  payload=hydrated.data;
+ }
+ var result=await window.TreegerV153.importBackupData(payload,function(){return Promise.resolve('replace')});
+ if(hydrated&&result&&!result.cancelled)window.TreegerV169.afterPull(hydrated.refs);
  if(result&&!result.cancelled)
   setState({pendingPush:false,conflict:false,lastError:'',
    lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at,
@@ -17699,6 +17717,8 @@ function statusLine(){
  if(s.pendingPush&&(s.lastError==='offline'||navigator.onLine===false))
   return 'אין רשת — יישלח מאוחר יותר ('+u.email+')';
  if(s.pendingPush)return 'ממתין לסנכרון… ('+u.email+')';
+ var pf=window.TreegerV169?window.TreegerV169.pendingCount():0;
+ if(pf)return 'ממתין להעלאת '+pf+' קבצים/תמונות ('+u.email+')';
  if(s.lastSyncAt)return '✓ מסונכרן · '+new Date(s.lastSyncAt).toLocaleString('he-IL')+' · '+u.email;
  return 'מחובר: '+u.email;
 }
@@ -17799,7 +17819,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:168,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:169,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
@@ -18317,7 +18337,7 @@ try{
  if(!window.__v168LsHook){
   window.__v168LsHook=true;
   var skip=function(k){return !/^treeger/i.test(String(k||''))
-   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)
+   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)
    ||k==='treeger:pending-draft-v113'||k==='treeger-v60-safety-backup'};
   var proto=window.Storage&&Storage.prototype;
   if(proto){
@@ -18336,6 +18356,270 @@ document.addEventListener('visibilitychange',function(){
 });
 
 window.TreegerV168={refreshGate:refreshGate,signedIn:signedIn,changed:changed};
+})();
+</script>
+<!-- Treeger v169: photos and project files move out of the synced
+     snapshot into Supabase Storage (private bucket treeger-files,
+     one object per file under <uid>/f/<content-hash>.<ext>).
+     The snapshot keeps only <field>StoragePath + mime/size metadata,
+     so auto-sync pushes a light payload. Local data is unchanged:
+     photos keep their dataUrl on the device, file backup export
+     stays full. On pull, referenced files are downloaded back and
+     re-injected before import, so the app shows them as before.
+     A failed upload keeps the base64 in the snapshot (nothing is
+     lost) and retries on the next sync; a deleted photo/file deletes
+     its Storage object after the push that removed the reference. -->
+<script id="treeger-v169">
+(function(){
+'use strict';
+var BUCKET='treeger-files';
+var STATE_KEY='treeger:v169:fileState';
+function readState(){try{return JSON.parse(localStorage.getItem(STATE_KEY)||'{}')}catch(e){return{}}}
+function writeState(patch){var s=readState();Object.keys(patch).forEach(function(k){s[k]=patch[k]});
+ try{localStorage.setItem(STATE_KEY,JSON.stringify(s))}catch(e){}return s}
+function api(){return window.TreegerV158}
+function cfg(){var a=api();return a&&a.config()}
+function user(){var a=api();return a&&a.currentUser()}
+function session(){try{return JSON.parse(localStorage.getItem('treeger:v158:session')||'null')}catch(e){return null}}
+function doFetch(url,opts){var f=window.__treegerV158Fetch||window.fetch;return f(url,opts)}
+function headers(extra){var c=cfg(),s=session();
+ var h={'apikey':c.anonKey};
+ if(s&&s.access_token)h['Authorization']='Bearer '+s.access_token;
+ Object.keys(extra||{}).forEach(function(k){h[k]=extra[k]});return h}
+function base(){return cfg().url.replace(/\/+$/,'')}
+
+/* ---------- content addressing ---------- */
+function hashOf(str){
+ var h1=0x811c9dc5,h2=5381;
+ for(var i=0;i<str.length;i++){var ch=str.charCodeAt(i);
+  h1^=ch;h1=Math.imul(h1,0x01000193)>>>0;
+  h2=((h2<<5)+h2+ch)>>>0}
+ return ('0000000'+h1.toString(16)).slice(-8)
+  +('0000000'+h2.toString(16)).slice(-8)+'-'+str.length;
+}
+var EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif',
+ 'image/heic':'heic','application/pdf':'pdf','text/plain':'txt'};
+function parseDataUrl(v){
+ var m=/^data:([^;,]*)?(;base64)?,([\s\S]*)$/.exec(v);
+ if(!m||!m[2])return null;
+ return{mime:m[1]||'application/octet-stream',b64:m[3]};
+}
+function isDataUrl(v){return typeof v==='string'&&v.length>512&&v.indexOf('data:')===0&&!!parseDataUrl(v)}
+function pathFor(uid,mime,b64){
+ return uid+'/f/'+hashOf(b64)+'.'+(EXT[mime]||'bin');
+}
+function bytesOf(b64){
+ var bin=atob(b64),out=new Uint8Array(bin.length);
+ for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+ return out;
+}
+function b64Of(buf){
+ var bytes=new Uint8Array(buf),out='';
+ for(var i=0;i<bytes.length;i+=0x8000)
+  out+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+ return btoa(out);
+}
+
+/* ---------- Storage REST (private bucket, RLS: own folder only) ---------- */
+async function upload(path,mime,b64){
+ var a=api();if(a&&a.refreshSession)await a.refreshSession();
+ var res=await doFetch(base()+'/storage/v1/object/'+BUCKET+'/'+path,{
+  method:'POST',
+  headers:headers({'Content-Type':mime,'x-upsert':'true'}),
+  body:bytesOf(b64)});
+ if(!res.ok)throw new Error('storage upload '+res.status);
+ return path;
+}
+async function download(path){
+ var a=api();if(a&&a.refreshSession)await a.refreshSession();
+ var res=await doFetch(base()+'/storage/v1/object/'+BUCKET+'/'+path,{
+  method:'GET',headers:headers()});
+ if(!res.ok)throw new Error('storage download '+res.status);
+ var buf=await res.arrayBuffer();
+ var mime=(res.headers&&res.headers.get&&res.headers.get('content-type'))||'';
+ return{mime:mime.split(';')[0],b64:b64Of(buf)};
+}
+async function removeObjects(paths){
+ if(!paths.length)return;
+ var a=api();if(a&&a.refreshSession)await a.refreshSession();
+ var res=await doFetch(base()+'/storage/v1/object/'+BUCKET,{
+  method:'DELETE',headers:headers({'Content-Type':'application/json'}),
+  body:JSON.stringify({prefixes:paths})});
+ if(!res.ok)throw new Error('storage delete '+res.status);
+}
+
+/* ---------- payload walk ---------- */
+/* Collect every base64 data-url field (project/estimate photos
+   dataUrl, attachment blobData, CRM photo data, and data-urls inside
+   JSON strings in localData) plus references that have no local copy. */
+function collect(node,jobs,refs,uid){
+ if(!node||typeof node!=='object')return;
+ if(Array.isArray(node)){node.forEach(function(x){collect(x,jobs,refs,uid)});return}
+ Object.keys(node).forEach(function(k){
+  var v=node[k];
+  if(isDataUrl(v)){
+   var p=parseDataUrl(v),path=pathFor(uid,p.mime,p.b64);
+   if(!jobs[path])jobs[path]={path:path,mime:p.mime,b64:p.b64,spots:[]};
+   jobs[path].spots.push({obj:node,key:k});
+   refs[path]=1;
+  }else if(/StoragePath$/.test(k)&&typeof v==='string'&&v){
+   refs[v]=1; /* reference without (or with) a local copy: keep it */
+  }else if(typeof v==='string'&&(v.indexOf('data:')>=0||v.indexOf('StoragePath')>=0)){
+   try{var inner=JSON.parse(v);
+    if(inner&&typeof inner==='object'){
+     var subJobs={},subRefs={};
+     collect(inner,subJobs,subRefs,uid);
+     Object.keys(subJobs).forEach(function(path){
+      if(!jobs[path])jobs[path]=subJobs[path];
+      else jobs[path].spots=jobs[path].spots.concat(subJobs[path].spots);
+      jobs[path].jsonSpots=jobs[path].jsonSpots||[];
+      jobs[path].jsonSpots.push({obj:node,key:k,inner:inner});
+     });
+     Object.keys(subRefs).forEach(function(r){refs[r]=1});
+    }}catch(e){}
+  }else collect(v,jobs,refs,uid);
+ });
+}
+function stripSpot(spot,path,mime,size){
+ if(spot.key==='dataUrl')spot.obj[spot.key]='';
+ else delete spot.obj[spot.key]; /* blobData/data: absent = no local copy */
+ spot.obj[spot.key+'StoragePath']=path;
+ spot.obj[spot.key+'Mime']=mime;
+ spot.obj[spot.key+'Size']=size;
+}
+
+/* Upload new files one by one; strip base64 only where the object is
+   safely in Storage (uploaded now or known from before). Failures keep
+   their base64 in the snapshot and retry next sync: nothing is lost. */
+async function preparePush(data){
+ var u=user();
+ if(!u||!cfg())return{data:data,failed:0,uploaded:0,refs:[]};
+ var light=JSON.parse(JSON.stringify(data));
+ var jobs={},refs={};
+ collect(light,jobs,refs,u.id);
+ var st=readState(),known=st.uploaded||{};
+ var uploaded=0,failed=0;
+ var paths=Object.keys(jobs);
+ for(var i=0;i<paths.length;i++){
+  var job=jobs[paths[i]];
+  var ok=!!known[job.path];
+  if(!ok){
+   try{await upload(job.path,job.mime,job.b64);ok=true;uploaded++;
+    known[job.path]=1;writeState({uploaded:known});}
+   catch(e){failed++}
+  }
+  if(ok){
+   var size=Math.floor(job.b64.length*3/4);
+   job.spots.forEach(function(s){stripSpot(s,job.path,job.mime,size)});
+   (job.jsonSpots||[]).forEach(function(js){
+    js.obj[js.key]=JSON.stringify(js.inner)});
+  }else{
+   delete refs[job.path]; /* still travelling as base64, not a reference */
+  }
+ }
+ writeState({pendingFiles:failed});
+ return{data:light,failed:failed,uploaded:uploaded,refs:Object.keys(refs)};
+}
+
+/* After a successful push (or identical): references that disappeared
+   since the last synced manifest are deleted from Storage. A failed
+   delete stays queued and retries; the object is never dropped while
+   still referenced. */
+async function afterPush(refs,failed){
+ var st=readState();
+ var old=st.manifest||[],now={};
+ (refs||[]).forEach(function(r){now[r]=1});
+ var queue=(st.pendingDeletes||[]).filter(function(p){return !now[p]});
+ old.forEach(function(p){if(!now[p]&&queue.indexOf(p)<0)queue.push(p)});
+ writeState({manifest:Object.keys(now),pendingDeletes:queue,pendingFiles:failed||0});
+ if(queue.length&&user()){
+  try{await removeObjects(queue);writeState({pendingDeletes:[]})}
+  catch(e){/* stays queued for the next sync/online */}
+ }
+ if(failed){
+  /* retry the failed uploads without waiting for the next edit */
+  setTimeout(function(){var a=api();if(a&&a.currentUser())a.markPending()},60000);
+ }
+}
+
+/* ---------- pull: download referenced files back ---------- */
+function collectRefs(node,spots){
+ if(!node||typeof node!=='object')return;
+ if(Array.isArray(node)){node.forEach(function(x){collectRefs(x,spots)});return}
+ Object.keys(node).forEach(function(k){
+  var v=node[k];
+  if(/StoragePath$/.test(k)&&typeof v==='string'&&v){
+   var baseKey=k.slice(0,-'StoragePath'.length);
+   if(!isDataUrl(node[baseKey]))
+    spots.push({obj:node,key:baseKey,path:v,mime:node[baseKey+'Mime']||''});
+  }else if(typeof v==='string'&&v.indexOf('StoragePath')>=0){
+   try{var inner=JSON.parse(v);
+    if(inner&&typeof inner==='object'){
+     var sub=[];collectRefs(inner,sub);
+     sub.forEach(function(s){s.jsonSpot={obj:node,key:k,inner:inner};spots.push(s)});
+    }}catch(e){}
+  }else collectRefs(v,spots);
+ });
+}
+async function hydrate(payload){
+ var data=JSON.parse(JSON.stringify(payload));
+ var spots=[];collectRefs(data,spots);
+ var byPath={};
+ spots.forEach(function(s){(byPath[s.path]=byPath[s.path]||[]).push(s)});
+ var missing=[],known=(readState().uploaded)||{};
+ var paths=Object.keys(byPath);
+ for(var i=0;i<paths.length;i++){
+  var path=paths[i],got=null;
+  for(var attempt=0;attempt<2&&!got;attempt++){
+   try{got=await download(path)}catch(e){}
+  }
+  if(!got){missing.push(path);continue}
+  known[path]=1;
+  byPath[path].forEach(function(s){
+   var mime=s.mime||got.mime||'application/octet-stream';
+   s.obj[s.key]='data:'+mime+';base64,'+got.b64;
+   if(s.jsonSpot)s.jsonSpot.obj[s.jsonSpot.key]=JSON.stringify(s.jsonSpot.inner);
+  });
+ }
+ writeState({uploaded:known,missingFiles:missing.length,missingPaths:missing});
+ return{data:data,missing:missing,refs:paths};
+}
+function afterPull(refs){
+ writeState({manifest:refs||[],pendingDeletes:[],pendingFiles:0});
+}
+
+function pendingCount(){return readState().pendingFiles||0}
+function missingCount(){return readState().missingFiles||0}
+
+/* File backup export stays full (local dataUrls); warn honestly if a
+   pulled file could not be downloaded and would be missing from it. */
+function wrapExport(){
+ var v=window.TreegerV153;
+ if(!v||v.__v169Export)return;
+ v.__v169Export=true;
+ var orig=v.exportBackup;
+ v.exportBackup=async function(){
+  var n=missingCount();
+  if(n&&!confirm('⚠️ '+n+' קבצים/תמונות עדיין לא ירדו מהשרת ולא יהיו בגיבוי הזה. '
+   +'מומלץ קודם «הורד מהשרת» בהגדרות שרת. להמשיך בכל זאת?'))
+   return{cancelled:true,missing:n};
+  return orig.apply(this,arguments);
+ };
+}
+window.addEventListener('online',function(){
+ var st=readState();
+ if(user()&&(st.pendingDeletes||[]).length)
+  removeObjects(st.pendingDeletes).then(function(){writeState({pendingDeletes:[]})}).catch(function(){});
+ if(user()&&pendingCount()){var a=api();if(a)a.markPending()}
+});
+if(document.readyState==='loading')
+ document.addEventListener('DOMContentLoaded',wrapExport);else wrapExport();
+setInterval(wrapExport,3000);
+
+window.TreegerV169={version:169,bucket:BUCKET,preparePush:preparePush,
+ hydrate:hydrate,afterPush:afterPush,afterPull:afterPull,
+ pendingCount:pendingCount,missingCount:missingCount,
+ state:readState,hashOf:hashOf,pathFor:pathFor};
 })();
 </script>
 </body>
