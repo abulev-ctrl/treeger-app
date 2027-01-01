@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v167</title>
+<title>Treeger v168</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -16750,7 +16750,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=166;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=168;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17521,10 +17521,26 @@ async function refreshSession(){
  }catch(e){return false}
 }
 async function signOut(){
+ /* v168: local data stays on the device; the server copy is untouched. */
+ if(!confirm('להתנתק מהחשבון? הנתונים במכשיר יישארו כאן, והעותק בשרת לא יימחק. כדי להמשיך לעבוד יהיה צריך להתחבר שוב עם Google.'))return;
  try{await api('/auth/v1/logout',{method:'POST'})}catch(e){}
  writeJson(SES_KEY,null);renderStatus();
+ if(window.TreegerV168)window.TreegerV168.refreshGate();
+}
+/* v168: sign-in is registration — the first Google login creates the
+   profile row; later logins leave it as is. */
+var profileEnsuredFor='';
+async function ensureProfile(){
+ var u=currentUser();if(!u||profileEnsuredFor===u.id)return;
+ try{
+  await api('/rest/v1/profiles?on_conflict=id',{method:'POST',
+   headers:{'Prefer':'resolution=ignore-duplicates,return=minimal'},
+   body:{id:u.id,city:(config()||{}).city||''}});
+  profileEnsuredFor=u.id;
+ }catch(e){}
 }
 function currentUser(){var s=session();return s&&s.user?s.user:null}
+var syncing=false; /* v168: transient, for the status pill */
 
 /* ---------- private data sync ---------- */
 async function serverBackupMeta(){
@@ -17533,6 +17549,10 @@ async function serverBackupMeta(){
 }
 async function pushBackup(force){
  if(!currentUser())throw new Error('צריך להתחבר עם Google');
+ syncing=true;renderStatus();
+ try{return await pushBackupInner(force)}finally{syncing=false;renderStatus()}
+}
+async function pushBackupInner(force){
  await refreshSession();
  var data=await window.TreegerV153.buildExportData();
  var checksum=data.checksum&&data.checksum.fnv||'';
@@ -17541,6 +17561,9 @@ async function pushBackup(force){
   {checksum:checksum,lastServerUpdatedAt:state().lastServerUpdatedAt,pendingPush:!!state().pendingPush},
   server);
  if(decision.action==='none'){setState({pendingPush:false,lastSyncAt:new Date().toISOString(),lastError:''});return decision}
+ if(decision.action==='conflict'&&!force&&data.counts
+  &&!data.counts.projects&&!data.counts.customers)
+  return{action:'pull',reason:'local-empty'};
  if(decision.action==='conflict'&&!force){
   setState({conflict:true,lastError:'conflict'});
   throw new Error('יש גרסה חדשה יותר בשרת וגם שינויים כאן. בחר: להוריד מהשרת או לדרוס את השרת.');
@@ -17550,7 +17573,7 @@ async function pushBackup(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:166,device_id:deviceId()}});
+        app_version:168,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17559,6 +17582,10 @@ async function pushBackup(force){
 }
 async function pullBackup(){
  if(!currentUser())throw new Error('צריך להתחבר עם Google');
+ syncing=true;renderStatus();
+ try{return await pullBackupInner()}finally{syncing=false;renderStatus()}
+}
+async function pullBackupInner(){
  await refreshSession();
  var rows=await api('/rest/v1/user_backups?select=payload,checksum,updated_at');
  if(!rows||!rows[0])throw new Error('אין עדיין נתונים בשרת לחשבון הזה');
@@ -17575,7 +17602,23 @@ async function syncNow(){
  if(decision.action==='pull')return pullBackup();
  return decision;
 }
-function markPending(){if(config()&&currentUser())setState({pendingPush:true})}
+var autoTimer=null,autoRunning=false,autoAgain=false;
+function scheduleAutoSync(){
+ if(autoTimer)clearTimeout(autoTimer);
+ autoTimer=setTimeout(function(){
+  autoTimer=null;
+  if(!config()||!currentUser())return;
+  if(autoRunning){autoAgain=true;return}
+  autoRunning=true;
+  syncNow().catch(function(){renderStatus()}).then(function(){
+   autoRunning=false;
+   if(autoAgain){autoAgain=false;scheduleAutoSync()}
+  });
+ },2500);
+}
+function markPending(){
+ if(config()&&currentUser()){setState({pendingPush:true});scheduleAutoSync()}
+}
 
 /* ---------- shared price base ---------- */
 function catalogItems(){
@@ -17651,8 +17694,11 @@ function statusLine(){
  var u=currentUser();
  if(!u)return 'השרת הוגדר. התחבר עם Google כדי לסנכרן';
  var s=state();
- if(s.conflict)return '⚠️ התנגשות גרסאות: יש חדש יותר בשרת וגם שינויים כאן';
- if(s.pendingPush)return 'ממתין לסנכרון ('+u.email+')';
+ if(s.conflict)return '⚠️ התנגשות גרסאות: יש חדש יותר בשרת וגם שינויים כאן — בחר בהגדרות שרת';
+ if(syncing)return 'מסנכרן… ('+u.email+')';
+ if(s.pendingPush&&(s.lastError==='offline'||navigator.onLine===false))
+  return 'אין רשת — יישלח מאוחר יותר ('+u.email+')';
+ if(s.pendingPush)return 'ממתין לסנכרון… ('+u.email+')';
  if(s.lastSyncAt)return '✓ מסונכרן · '+new Date(s.lastSyncAt).toLocaleString('he-IL')+' · '+u.email;
  return 'מחובר: '+u.email;
 }
@@ -17695,6 +17741,7 @@ function installUi(){
    +'<div class="v158-row">'
    +'<button type="button" class="btn" id="v158SyncBtn">סנכרן עכשיו</button>'
    +'<button type="button" class="btn secondary" id="v158PullBtn">הורד מהשרת</button>'
+   +'<button type="button" class="btn secondary" id="v168ForcePushBtn">דרוס את השרת בגרסה מכאן</button>'
    +'<button type="button" class="btn secondary" id="v158PricesBtn">שתף מחירים ועדכן חציון</button></div>'
    +'<div class="muted">הנתונים האישיים שלך נראים רק לך (RLS). לבסיס המשותף הולכים רק מחירי הקנייה מהקטלוג, ואחרים רואים רק חציון בלי שם. החציון מחושב לפני מע״מ, כדי שמחירים עם ובלי מע״מ לא יתערבבו; בפחות מ-3 מקורות יופיע «מעט נתונים».</div>';
   anchor.parentNode.insertBefore(box,anchor.nextSibling);
@@ -17717,6 +17764,11 @@ function installUi(){
    pullBackup().then(function(){alert('הנתונים ירדו מהשרת')})
     .catch(function(e){alert(e.message||e)});
   });
+  q('#v168ForcePushBtn').addEventListener('click',function(){
+   if(!confirm('לדרוס את הנתונים בשרת בגרסה מהמכשיר הזה? הגרסה הקודמת בשרת נשמרת בהיסטוריה.'))return;
+   pushBackup(true).then(function(){alert('השרת עודכן מהמכשיר הזה')})
+    .catch(function(e){alert(e.message||e);renderStatus()});
+  });
   q('#v158PricesBtn').addEventListener('click',function(){
    var city=(config()||{}).city||'';
    pushPrices(city).then(function(r){return fetchStats().then(function(){return r})})
@@ -17728,25 +17780,33 @@ function installUi(){
  decorateCatalog();
 }
 window.addEventListener('online',function(){
- if(config()&&currentUser()&&state().pendingPush)pushBackup(false).catch(function(){});
+ if(config()&&currentUser()&&state().pendingPush)syncNow().catch(function(){renderStatus()});
 });
 function boot(){
  installUi();
  setInterval(installUi,3000);
  captureOAuthReturn().then(function(returned){
-  if(returned&&currentUser())syncNow().catch(function(){renderStatus()});
-  else if(config()&&currentUser())refreshSession().then(renderStatus);
+  if(returned&&currentUser())
+   ensureProfile().then(function(){return syncNow()}).catch(function(){renderStatus()});
+  else if(config()&&currentUser())
+   refreshSession().then(function(){
+    renderStatus();
+    /* v168: pull a newer server copy / restore an empty device /
+       flush the offline queue; a conflict is left for the user. */
+    return ensureProfile().then(function(){return syncNow()});
+   }).catch(function(){renderStatus()});
  });
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:166,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:168,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
  pushPrices:pushPrices,fetchStats:fetchStats,statsFor:statsFor,
  normalizeKey:normalizeKey,medianStats:medianStats,priceExVat:priceExVat,decideSync:decideSync,
- statusLine:statusLine,state:state};
+ statusLine:statusLine,state:state,refreshSession:refreshSession,
+ ensureProfile:ensureProfile,scheduleAutoSync:scheduleAutoSync};
 })();
 
 </script>
@@ -18153,6 +18213,130 @@ else setTimeout(install,800);
 setInterval(install,3000);
 })();
 
+</script>
+<!-- Treeger v168: Google sign-in gate first + automatic sync.
+     Approved by Alexey 2027-01-01. Additive layer over v167:
+     - on the hosted https origin, no session = sign-in screen first,
+       app data is not shown until Google sign-in (sign-in = registration,
+       the profile row is created by the v158 layer on first login);
+     - a signed-in user keeps working offline: a stored session (even
+       with an expired token) opens the app with local data, never the gate;
+     - every data change (IndexedDB writes incl. project files/photos,
+       and Treeger localStorage keys) schedules an automatic snapshot
+       sync with a short debounce; offline changes stay queued
+       (pendingPush) and flush when the network returns;
+     - file:// copies and the WhatsApp in-app viewer (read-only banner)
+       are not gated: OAuth cannot return there, offline file keeps working.
+     Storage keys unchanged, no secrets beyond the publishable key. -->
+<style id="treeger-v168-style">
+#v168Gate{position:fixed;inset:0;z-index:99998;background:#0b1220;color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+#v168Gate[hidden]{display:none!important}
+.v168-card{max-width:380px;width:100%;text-align:center}
+.v168-card img{width:96px;height:96px;border-radius:24px;margin-bottom:18px}
+.v168-card h1{margin:0 0 8px;font-size:30px}
+.v168-card p{margin:0 0 22px;line-height:1.55;opacity:.85;font-size:16px}
+#v168LoginBtn{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:#0f766e;color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+#v168LoginBtn:active{opacity:.85}
+.v168-note{margin-top:16px;font-size:13px;opacity:.6;line-height:1.5}
+@media print{#v168Gate{display:none!important}}
+</style>
+<script id="treeger-v168">
+(function(){
+'use strict';
+var SES_KEY='treeger:v158:session';
+function readSession(){try{return JSON.parse(localStorage.getItem(SES_KEY)||'null')}catch(e){return null}}
+function signedIn(){var s=readSession();return !!(s&&s.user&&s.user.id)}
+function oauthReturning(){return (window.location.hash||'').indexOf('access_token=')>=0}
+function viewerReadOnly(){return !!window.__treegerStorageDenied||
+ (document.body&&document.body.classList.contains('v155-readonly'))}
+function gateApplies(){return window.location.protocol==='https:'&&!viewerReadOnly()}
+
+/* ---------- sign-in gate ---------- */
+var gate=null,gateOff=false;
+function buildGate(){
+ gate=document.createElement('div');
+ gate.id='v168Gate';gate.setAttribute('role','dialog');gate.setAttribute('aria-modal','true');
+ gate.innerHTML='<div class="v168-card">'
+  +'<img src="icon-192.png" alt="">'
+  +'<h1>Treeger</h1>'
+  +'<p id="v168GateText">כדי להמשיך צריך להתחבר עם חשבון Google. '
+  +'ההתחברות הראשונה יוצרת את החשבון שלך — אין הרשמה נפרדת, '
+  +'והנתונים שלך נראים רק לך.</p>'
+  +'<button type="button" id="v168LoginBtn">התחבר עם Google</button>'
+  +'<div class="v168-note">אחרי ההתחברות הנתונים מסונכרנים אוטומטית לשרת '
+  +'בכל שמירה, וזמינים גם במכשיר אחר עם אותו חשבון.</div></div>';
+ document.body.appendChild(gate);
+ gate.querySelector('#v168LoginBtn').addEventListener('click',function(){
+  if(window.TreegerV158)window.TreegerV158.signInWithGoogle();
+ });
+}
+function refreshGate(){
+ if(gateOff)return;
+ if(!gateApplies()){if(gate)gate.hidden=true;return}
+ if(viewerReadOnly()){gateOff=true;if(gate)gate.hidden=true;return}
+ if(!gate)buildGate();
+ if(signedIn()){gate.hidden=true;return}
+ gate.hidden=false;
+ var btn=gate.querySelector('#v168LoginBtn'),txt=gate.querySelector('#v168GateText');
+ if(oauthReturning()){
+  btn.hidden=true;txt.textContent='מתחבר עם Google…';
+ }else{
+  btn.hidden=false;
+ }
+}
+if(document.body)refreshGate();
+else document.addEventListener('DOMContentLoaded',refreshGate);
+setInterval(refreshGate,1000);
+
+/* ---------- automatic sync on every data change ---------- */
+function changed(){
+ if(viewerReadOnly())return;
+ var api=window.TreegerV158;
+ if(api&&api.currentUser())api.markPending(); /* markPending debounces the push */
+}
+/* IndexedDB writes: main stores + project files (photos/plans).
+   The v153 snapshot store is bookkeeping, not user data. */
+try{
+ if(window.IDBObjectStore&&!window.__v168IdbHook){
+  window.__v168IdbHook=true;
+  ['put','add','delete','clear'].forEach(function(m){
+   var orig=IDBObjectStore.prototype[m];
+   if(typeof orig!=='function')return;
+   IDBObjectStore.prototype[m]=function(){
+    var r=orig.apply(this,arguments);
+    try{if(this.name!=='snapshots')changed()}catch(e){}
+    return r;
+   };
+  });
+ }
+}catch(e){}
+/* localStorage data keys (catalog, purchases memory, settings...).
+   Session/config/sync-state, the draft journal and safety copies
+   are not user data and must not trigger a push. */
+try{
+ if(!window.__v168LsHook){
+  window.__v168LsHook=true;
+  var skip=function(k){return !/^treeger/i.test(String(k||''))
+   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)
+   ||k==='treeger:pending-draft-v113'||k==='treeger-v60-safety-backup'};
+  var proto=window.Storage&&Storage.prototype;
+  if(proto){
+   var setItem=proto.setItem,removeItem=proto.removeItem;
+   proto.setItem=function(k,v){var r=setItem.call(this,k,v);
+    if(this===window.localStorage&&!skip(k))changed();return r};
+   proto.removeItem=function(k){var r=removeItem.call(this,k);
+    if(this===window.localStorage&&!skip(k))changed();return r};
+  }
+ }
+}catch(e){}
+document.addEventListener('visibilitychange',function(){
+ if(document.visibilityState!=='hidden')return;
+ var api=window.TreegerV158;
+ if(api&&api.currentUser()&&api.state().pendingPush)api.syncNow().catch(function(){});
+});
+
+window.TreegerV168={refreshGate:refreshGate,signedIn:signedIn,changed:changed};
+})();
 </script>
 </body>
 </html>
