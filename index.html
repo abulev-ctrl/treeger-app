@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v176</title>
+<title>Treeger v177</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -8955,7 +8955,7 @@ q('#v98AllClientsBtn')?.addEventListener('click',async()=>{q('#v98AllClientsModa
 (function(){
  'use strict';
  const AUX_DATABASES=[{name:'TreegerProjectFiles',store:'files',index:'projectId'},{name:'TreegerCRMPhotos',store:'photos',index:'clientId'},{name:'TreegerPersonalDocuments',store:'documents',index:'category'}];
- const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key)&&!/^treeger:v173:/.test(key)&&!/^treeger:v174:/.test(key)&&!/^treeger:v175:/.test(key)&&!/^treeger:v176:/.test(key);
+ const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key)&&!/^treeger:v173:/.test(key)&&!/^treeger:v174:/.test(key)&&!/^treeger:v175:/.test(key)&&!/^treeger:v176:/.test(key)&&!/^treeger:v177:/.test(key);
  function readAuxiliary(){
   const result={};
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(auxiliaryKey(key))result[key]=localStorage.getItem(key)}}catch(error){if(dbBackend==='localStorage')throw error}
@@ -16803,7 +16803,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=176;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=177;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17637,7 +17637,7 @@ async function pushBackupInner(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:176,device_id:deviceId()}});
+        app_version:177,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17872,7 +17872,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:176,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:177,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
@@ -18390,7 +18390,7 @@ try{
  if(!window.__v168LsHook){
   window.__v168LsHook=true;
   var skip=function(k){return !/^treeger/i.test(String(k||''))
-   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)||/^treeger:v170:/i.test(k)||/^treeger:v171:/i.test(k)||/^treeger:v172:/i.test(k)||/^treeger:v173:/i.test(k)||/^treeger:v174:/i.test(k)||/^treeger:v175:/i.test(k)||/^treeger:v176:/i.test(k)
+   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)||/^treeger:v170:/i.test(k)||/^treeger:v171:/i.test(k)||/^treeger:v172:/i.test(k)||/^treeger:v173:/i.test(k)||/^treeger:v174:/i.test(k)||/^treeger:v175:/i.test(k)||/^treeger:v176:/i.test(k)||/^treeger:v177:/i.test(k)
    ||k==='treeger:pending-draft-v113'||k==='treeger-v60-safety-backup'};
   var proto=window.Storage&&Storage.prototype;
   if(proto){
@@ -18680,7 +18680,8 @@ window.TreegerV169={version:169,bucket:BUCKET,preparePush:preparePush,
 
 
 
-<style id="treeger-v176-style">
+
+<style id="treeger-v177-style">
 /* v176: מהמחירון picker respects the theme (Alexey screenshot
    2027-01-01 22:54: white sheet, near-white text in dark theme).
    The sheet used a nonexistent variable with a white fallback, so it
@@ -18738,25 +18739,25 @@ window.TreegerV169={version:169,bucket:BUCKET,preparePush:preparePush,
  text-align:right;cursor:pointer;padding:8px 2px}
 .v174-sec-head .v174-sec-title{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:800;font-size:17px}
 .v174-sec-count{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
-#v173Picker{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.55);
- display:flex;align-items:flex-end;justify-content:center}
-#v173Picker[hidden]{display:none}
-.v173-picker-box{background:var(--surface);color:var(--text);width:100%;max-width:560px;
- max-height:82vh;display:flex;flex-direction:column;border-radius:16px 16px 0 0;padding:14px;
- box-sizing:border-box;border:1px solid var(--line);border-bottom:0}
-.v173-picker-box h3{margin:0;color:var(--text)}
-.v173-picker-box input[type=search]{min-height:48px;font-size:16px;width:100%;
- box-sizing:border-box;padding:8px;margin:10px 0;background:var(--surface2);
- color:var(--text);border:1px solid var(--line);border-radius:10px}
-.v173-picker-box input[type=search]::placeholder{color:var(--muted);opacity:.85}
-.v173-picker-list{overflow-y:auto;-webkit-overflow-scrolling:touch}
-.v173-picker-item{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;
- background:none;border:0;border-top:1px solid var(--line);color:var(--text);font:inherit;
- text-align:right;cursor:pointer;padding:8px 2px}
-.v173-picker-item .v173-grow{flex:1;min-width:0;overflow-wrap:anywhere}
-.v173-picker-item .v173-price{font-weight:800;white-space:nowrap;color:var(--text)}
-.v173-picker-path{font-size:13px;color:var(--muted)}
-.v173-picker-box .empty{background:var(--surface2);color:var(--muted);border-color:var(--line)}
+/* v177: מהמחירון is a transition into the existing מחירון window
+   in folder mode. Pick mode hides editing controls and the quote
+   selection card; folders, breadcrumbs, search and prices are the
+   ordinary price list, in the app theme. */
+.v177-pick-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+ border:1px solid var(--line);background:var(--surface2);color:var(--text);
+ border-radius:12px;padding:10px;margin-bottom:12px}
+.v177-pick-banner strong{flex:1;min-width:min(220px,100%);overflow-wrap:anywhere}
+.v177-pick-banner .btn{min-height:44px}
+body.v177-picking #treeSelectionCard,
+body.v177-picking #openAddNodeBtn,
+body.v177-picking .price-view-switch,
+body.v177-picking #expandTreeBtn,
+body.v177-picking #collapseTreeBtn,
+body.v177-picking .tree-edit,
+body.v177-picking .folder-item-actions .btn.secondary,
+body.v177-picking .folder-item-actions .btn.danger{display:none!important}
+body.v177-picking .folder-item-title,
+body.v177-picking .folder-search-path{overflow-wrap:anywhere}
 /* v176 guard: no white sheet with light text anywhere. Generic
    modals and their heads/close buttons follow the theme too. */
 .modal{background:var(--surface);color:var(--text)}
@@ -18766,7 +18767,7 @@ window.TreegerV169={version:169,bucket:BUCKET,preparePush:preparePush,
  grid-template-areas:"label label label" "type price del" "pick pick pick"}
  .v173-q-edit .v173-move{display:none}}
 </style>
-<script id="treeger-v176-questionnaires">
+<script id="treeger-v177-questionnaires">
 (function(){
 'use strict';
 /* v173 (Alexey, 2027-01-01): questionnaires unified into ONE card.
@@ -19005,8 +19006,19 @@ function openEstimateFromResponse(qn,resp){
  return{lines:lines,totalExVat:linesTotal(lines),vatRate:vatRate};
 }
 
-/* ---------- מהמחירון picker ---------- */
-var pickerTarget=null,pickerNodes=[];
+/* ---------- מהמחירון: transition into the price window ---------- */
+/* v177 (Alexey, 2027-01-01 23:12): מהמחירון no longer opens a flat
+   sheet. It moves to the existing מחירון עבודות window in folder
+   mode, so Alexey walks his existing folders and subfolders with
+   breadcrumbs and the up button, search still covers every work,
+   and choosing a work (the ordinary להוסיף button) fills the
+   question and returns to the builder with its draft intact.
+   Editing is off in pick mode: add/edit/delete controls are hidden
+   and editNode/removeNode/openNodeModal are guarded, so picking
+   never mutates the price list. Cancel returns unchanged. The
+   previous price view mode and folder are restored on exit. */
+var pickerTarget=null,pickerNodes=[],picking=false;
+var prevPriceMode=null,prevFolderId=null;
 async function loadPriceNodes(){
  var all=[];
  try{
@@ -19020,59 +19032,7 @@ async function loadPriceNodes(){
  pickerNodes=(all||[]).filter(function(n){return n&&n.name&&!n.isFolder&&!hasKids[n.id]});
  return pickerNodes;
 }
-function nodePath(n,all){
- var byId={};(all||pickerNodes).forEach(function(x){byId[x.id]=x});
- var parts=[],cur=n,guard=0;
- while(cur&&guard++<20){parts.unshift(cur.name);cur=cur.parentId?byId[cur.parentId]:null}
- return parts.join(' → ');
-}
 function nodePrice(n){return num(n.price1!=null?n.price1:n.price)}
-function pickerListHtml(query){
- var text=String(query||'').trim().toLowerCase();
- var list=pickerNodes.filter(function(n){
-  return !text||(n.name+' '+nodePath(n)).toLowerCase().indexOf(text)>=0});
- if(!pickerNodes.length)
-  return '<div class="empty">המחירון ריק. אפשר להוסיף עבודות במחירון עבודות.</div>';
- if(!list.length)return '<div class="empty">לא נמצאו התאמות במחירון.</div>';
- return list.map(function(n){
-  var path=nodePath(n);
-  return '<button type="button" class="v173-picker-item" data-v173-node="'+esc(n.id)+'">'
-   +'<span class="v173-grow">'+esc(n.name)
-   +(path!==n.name?'<div class="v173-picker-path">'+esc(path)+'</div>':'')
-   +'</span><span class="v173-price">'+money(nodePrice(n))+'</span></button>';
- }).join('');
-}
-async function openPicker(ci,qi){
- pickerTarget={ci:ci,qi:qi};
- await loadPriceNodes();
- var box=q('#v173Picker');
- if(!box){
-  box=document.createElement('div');box.id='v173Picker';
-  document.body.appendChild(box);
- }
- box.innerHTML='<div class="v173-picker-box" role="dialog" aria-label="בחירה מהמחירון">'
-  +'<div class="v173-head"><h3>מהמחירון</h3>'
-  +'<button type="button" class="btn ghost v173-icon" id="v173PickerClose" aria-label="סגור">✕</button></div>'
-  +'<input type="search" id="v173PickerSearch" placeholder="חיפוש במחירון" aria-label="חיפוש במחירון">'
-  +'<div class="v173-picker-list" id="v173PickerList">'+pickerListHtml('')+'</div></div>';
- box.hidden=false;
- var close=function(){box.hidden=true;pickerTarget=null};
- q('#v173PickerClose').addEventListener('click',close);
- box.addEventListener('click',function(e){if(e.target===box)close()});
- var search=q('#v173PickerSearch');
- search.addEventListener('input',function(){
-  q('#v173PickerList').innerHTML=pickerListHtml(search.value);bindPickerItems();});
- bindPickerItems();
- if(search.focus)search.focus();
-}
-function bindPickerItems(){
- document.querySelectorAll('[data-v173-node]').forEach(function(el){
-  el.addEventListener('click',function(){
-   var n=pickerNodes.find(function(x){return String(x.id)===el.dataset.v173Node});
-   if(n&&pickerTarget)applyNode(pickerTarget.ci,pickerTarget.qi,n);
-   var box=q('#v173Picker');if(box)box.hidden=true;pickerTarget=null;
-  });});
-}
 function applyNode(ci,qi,n){
  var qu=builder.categories[ci]&&builder.categories[ci].questions[qi];
  if(!qu)return null;
@@ -19080,6 +19040,82 @@ function applyNode(ci,qi,n){
  saveDraft();render();
  return qu;
 }
+function pickBanner(){
+ var view=q('#treeView');if(!view)return null;
+ var banner=q('#v177PickBanner');
+ if(!banner){
+  banner=document.createElement('div');
+  banner.id='v177PickBanner';banner.className='v177-pick-banner';
+  banner.innerHTML='<strong>בחירת עבודה לשאלון — היכנס לתיקייה ובחר עבודה</strong>'
+   +'<button type="button" class="btn ghost" id="v177PickCancel">ביטול וחזרה לשאלון</button>';
+  var card=view.querySelector('.card');
+  if(card)card.insertBefore(banner,card.firstChild);else view.appendChild(banner);
+  q('#v177PickCancel').addEventListener('click',cancelPicker);
+ }
+ return banner;
+}
+async function openPicker(ci,qi){
+ pickerTarget={ci:ci,qi:qi};
+ saveDraft();
+ if(typeof loadNodes==='function')try{await loadNodes()}catch(e){}
+ if(!picking){
+  prevPriceMode=(typeof priceViewMode!=='undefined')?priceViewMode:'tree';
+  prevFolderId=(typeof currentPriceFolderId!=='undefined')?currentPriceFolderId:null;
+ }
+ picking=true;
+ document.body.classList.add('v177-picking');
+ var banner=pickBanner();if(banner)banner.hidden=false;
+ if(typeof setPriceViewMode==='function')setPriceViewMode('folder');
+ if(typeof openPriceFolder==='function')openPriceFolder(null);
+ if(typeof setView==='function')setView('treeView');
+ if(window.scrollTo)window.scrollTo(0,0);
+ return true;
+}
+function exitPicker(){
+ picking=false;pickerTarget=null;
+ document.body.classList.remove('v177-picking');
+ var banner=q('#v177PickBanner');if(banner)banner.hidden=true;
+ if(typeof setPriceViewMode==='function'&&prevPriceMode)
+  setPriceViewMode(prevPriceMode);
+ if(typeof currentPriceFolderId!=='undefined')
+  currentPriceFolderId=prevFolderId;
+ if(typeof renderTree==='function')renderTree();
+ prevPriceMode=null;prevFolderId=null;
+ if(typeof setView==='function')setView('questionnairesView');
+ render();
+}
+function cancelPicker(){if(picking)exitPicker();return true}
+function chooseNode(n){
+ if(!picking||!pickerTarget||!n)return null;
+ var qu=applyNode(pickerTarget.ci,pickerTarget.qi,n);
+ exitPicker();
+ return qu;
+}
+/* Guard the ordinary price window while picking: להוסיף chooses
+   the work for the question instead of adding it to a quote, and
+   edit/delete/add-node do nothing. Outside pick mode every
+   original function runs unchanged. */
+(function guardPriceWindow(){
+ if(typeof addToCalc==='function'){
+  var origAdd=addToCalc;
+  addToCalc=function(n){
+   if(picking)return chooseNode(n);
+   return origAdd(n);
+  };
+ }
+ if(typeof editNode==='function'){
+  var origEdit=editNode;
+  editNode=function(n){if(picking)return null;return origEdit(n)};
+ }
+ if(typeof removeNode==='function'){
+  var origRemove=removeNode;
+  removeNode=function(n){if(picking)return false;return origRemove(n)};
+ }
+ if(typeof openNodeModal==='function'){
+  var origModal=openNodeModal;
+  openNodeModal=function(n){if(picking)return null;return origModal(n)};
+ }
+})();
 
 /* ---------- rendering: one card ---------- */
 function questionHtml(qu,ci,qi){
@@ -19365,7 +19401,7 @@ function mount(){
 if(document.readyState==='loading')
  document.addEventListener('DOMContentLoaded',mount);else mount();
 
-window.TreegerV176={version:176,builder:function(){return builder},
+window.TreegerV177={version:177,builder:function(){return builder},
  setBuilder:function(b){builder=b;sections.builder=false;saveSections();saveDraft();render()},
  openBuilder:function(){sections.builder=false;saveSections();render()},
  deleteQuestionnaire:deleteQuestionnaire,
@@ -19375,13 +19411,14 @@ window.TreegerV176={version:176,builder:function(){return builder},
  loadServer:loadServer,estimateLines:estimateLines,linesTotal:linesTotal,
  newToken:newToken,clientLink:clientLink,
  openEstimateFromResponse:openEstimateFromResponse,
- openPicker:openPicker,applyNode:applyNode,loadPriceNodes:loadPriceNodes,
+ openPicker:openPicker,cancelPicker:cancelPicker,chooseNode:chooseNode,picking:function(){return picking},applyNode:applyNode,loadPriceNodes:loadPriceNodes,
  state:function(){return state}};
-window.TreegerV171=window.TreegerV176;
-window.TreegerV172=window.TreegerV176;
-window.TreegerV173=window.TreegerV176;
-window.TreegerV174=window.TreegerV176;
-window.TreegerV175=window.TreegerV176;
+window.TreegerV171=window.TreegerV177;
+window.TreegerV172=window.TreegerV177;
+window.TreegerV173=window.TreegerV177;
+window.TreegerV174=window.TreegerV177;
+window.TreegerV175=window.TreegerV177;
+window.TreegerV176=window.TreegerV177;
 })();
 </script>
 
