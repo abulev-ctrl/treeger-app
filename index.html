@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v169</title>
+<title>Treeger v170</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -970,7 +970,11 @@ setTimeout(function(){s.classList.add('gone')},4000);})();
 <span><i class="lg-dot lg-taken"></i>התקבל / <i class="lg-dot lg-not-taken"></i>לא התקבל</span>
 <span><i class="lg-dot lg-paid"></i>שולם / <i class="lg-dot lg-done"></i>בוצע</span>
 </div>
-<button type="button" class="btn ghost small" id="v119MergeLegacy" hidden>איחוד פרויקטים קיימים עם שם זהה</button><div id="ledgerRows"></div>
+<button type="button" class="btn ghost small" id="v119MergeLegacy" hidden>איחוד פרויקטים קיימים עם שם זהה</button><div class="v170-view-toggle" role="group" aria-label="תצוגת רשימת לקוחות ופרויקטים">
+<button type="button" data-v170-view="name" aria-pressed="true">לפי שם</button>
+<button type="button" data-v170-view="date" aria-pressed="false">לפי תאריך</button>
+</div>
+<div id="ledgerRows"></div>
 </div>
 <details id="clientsLegacySection">
 <summary class="legacy-summary">תצוגה נוספת</summary>
@@ -7009,6 +7013,13 @@ window.TreegerCardCollapse={scan};
 .ledger-section-title{font-size:12px;font-weight:700;color:var(--muted);margin:6px 2px 0}
 .legacy-summary{cursor:pointer;padding:12px 16px;margin:14px 0;background:#f1f5f9;border:1px solid var(--line);border-radius:12px;font-weight:600;color:#475569}
 @media(max-width:560px){.ledger-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ledger-kpi strong{font-size:16px}.ledger-cell{font-size:14px;padding:8px 4px}.ledger-day{width:42px}}
+/* v170: clients list view toggle לפי שם / לפי תאריך */
+.v170-view-toggle{display:flex;gap:8px;margin-top:12px}
+.v170-view-toggle button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#374151;font-weight:700;font-size:15px;cursor:pointer}
+.v170-view-toggle button[aria-pressed="true"]{background:#0f766e;border-color:#0f766e;color:#fff}
+#ledgerRows .ledger-cell.client small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--muted)}
+#ledgerRows .v170-date-row .ledger-cell.client{justify-content:flex-start;text-align:start}
+#ledgerRows .v170-date-row .ledger-cell.client>span{display:block;min-width:0}
 </style>
 <script>
 'use strict';
@@ -7032,6 +7043,12 @@ window.TreegerCardCollapse={scan};
  state.search=''; // A new app launch must not reuse the previous client's search.
  saveState();
  const collapsed=new Set(state.collapsedDays||[]);
+ /* v170: לפי שם (default, as before) or לפי תאריך (every work of the
+    selected month as its own row, by day). Remembered per device. */
+ const VIEW_KEY='treeger:v170:clientsView';
+ let viewMode='name';
+ try{if(localStorage.getItem(VIEW_KEY)==='date')viewMode='date'}catch(e){}
+ function syncViewToggle(){document.querySelectorAll('[data-v170-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v170View===viewMode)))}
 
 
  function rowIncome(p){return window.TreegerV116Finance.projectIncome(p)}
@@ -7059,7 +7076,7 @@ window.TreegerCardCollapse={scan};
  }
 
 
- function rowHtml(p,curMonth,visit=null){
+ function rowHtml(p,curMonth,visit=null,dateView=false){
  const debtor=isDebtor(p,curMonth);
  const pending=!visit?.date;
  const displayDate=visit?.date||'';
@@ -7067,11 +7084,14 @@ window.TreegerCardCollapse={scan};
  const mk=monthKey(p);
  const bill=Boolean(displayDate&&displayDate===p.date&&(state.allMonths||mk===state.month));
  const monthLabel=debtor&&mk?`<small>${mk.slice(5,7)}.${mk.slice(2,4)}</small>`:'';
- return `<div class="ledger-row st-${esc(p.status||'not_taken')}${debtor?' ledger-debtor':''}${pending?' v119-undated':''}" data-id="${esc(p.id)}">
+ const entryStatus=(visit&&visit.status)||p.status||'not_taken';
+ const statusLabel={not_taken:'לא התקבל',taken:'התקבל',done:'בוצע',paid:'שולם'}[entryStatus]||entryStatus;
+ const startTime=visit?.schedule?.startTime||'';
+ return `<div class="ledger-row st-${esc(dateView?entryStatus:(p.status||'not_taken'))}${debtor?' ledger-debtor':''}${pending?' v119-undated':''}${dateView?' v170-date-row':''}" data-id="${esc(p.id)}"${dateView?` data-v170-date="${esc(displayDate)}" data-v170-visit="${esc(visit?.id||'')}"`:''}>
  <div class="ledger-day" data-day="${esc(displayDate)}" title="/ ">${esc(day)}${monthLabel}</div>
  <div class="ledger-cell in" title="${bill&&['done','paid'].includes(p.status)?'הכנסה בפרויקט':'מחיר הפרויקט – לא נספר כהכנסה נוספת'}">${fmt(rowPrice(p))}${bill&&['done','paid'].includes(p.status)?'':'<small class="v126-price-note">מחיר</small>'}</div>
  <div class="ledger-cell out">${fmt(bill?rowExpense(p):0)}</div>
- <div class="ledger-cell client" data-open="${esc(p.id)}" data-visit="${esc(visit?.id||'')}" data-visit-date="${esc(displayDate)}" title="פתח ש׳"><span>${esc(p.client||'ללא שם')}</span><small>${esc(p.name||'ללא שם עבודות')}${TreegerVisits.list(p).filter(v=>v.date).length>1?' · '+TreegerVisits.list(p).filter(v=>v.date).length+' ביקורים':''}${pending?' · ללא תאריך':''}</small></div>
+ <div class="ledger-cell client" data-open="${esc(p.id)}" data-visit="${esc(visit?.id||'')}" data-visit-date="${esc(displayDate)}" title="פתח ש׳"><span>${esc(p.client||'ללא שם')}<small>${esc(p.name||'ללא שם עבודות')}${dateView?' · '+esc(statusLabel)+(startTime?' · '+esc(startTime):'')+(p.address?' · '+esc(p.address):''):''}${!dateView&&TreegerVisits.list(p).filter(v=>v.date).length>1?' · '+TreegerVisits.list(p).filter(v=>v.date).length+' ביקורים':''}${pending?' · ללא תאריך':''}</small></span></div>
  </div>`;
  }
  function groupHtml(dateStr,rows){
@@ -7117,6 +7137,32 @@ window.TreegerCardCollapse={scan};
     of the layers that made the numbers flicker. */
  if(window.TreegerFinanceV140)window.TreegerFinanceV140.schedule();
  let html='';
+ syncViewToggle();
+ if(viewMode==='date'){
+  /* v170 (Alexey): full list of the selected month by days, where and
+     when he has to be. Each visit/record is its own row, never merged
+     by client, name, price or day. Undated works are not shown here;
+     they stay unchanged in the לפי שם view. */
+  const entries=[];
+  for(const p of projects){
+   if(!bySearch(p))continue;
+   for(const visit of TreegerVisits.list(p)){
+    if(!visit.date)continue;
+    if(!state.allMonths&&visit.date.slice(0,7)!==state.month)continue;
+    const st=visit.status||p.status;
+    if(state.statusFilter!=='all'&&(state.statusFilter==='unpaid'?st==='paid':st!==state.statusFilter))continue;
+    entries.push({p,visit});
+   }
+  }
+  entries.sort((a,b)=>a.visit.date.localeCompare(b.visit.date)
+   ||String(a.visit.schedule?.startTime||'').localeCompare(String(b.visit.schedule?.startTime||''))
+   ||String(a.p.client||'').localeCompare(String(b.p.client||''),'he')
+   ||String(a.p.name||'').localeCompare(String(b.p.name||''),'he')
+   ||String(a.visit.id||'').localeCompare(String(b.visit.id||'')));
+  html=entries.length
+   ?entries.map(({p,visit})=>rowHtml(p,state.allMonths?'0000-00':state.month,visit,true)).join('')
+   :'<div class="empty">אין עבודות בחודש זה</div>';
+ }else{
  if(debtors.length){
  html+='<div class="ledger-debt-title">חייבים </div>';
  html+=debtors.map(p=>rowHtml(p,state.month)).join('');
@@ -7141,6 +7187,7 @@ window.TreegerCardCollapse={scan};
  else html+=rows.map(({p,visit})=>rowHtml(p,state.allMonths?'0000-00':state.month,visit)).join('');
  });
  if(!html)html='<div class="empty"> אין. « לקוח» היומן.</div>';
+ }
  host.innerHTML=html;
  TreegerVisits.updateMergeButton().catch(console.error);
  host.querySelectorAll('.ledger-day').forEach(el=>{
@@ -7181,6 +7228,12 @@ window.TreegerCardCollapse={scan};
 
  function bind(){
  q('#ledgerSettingsBtn')?.addEventListener('click',()=>typeof setView==='function'&&setView('settingsView'));
+ document.querySelectorAll('[data-v170-view]').forEach(b=>b.addEventListener('click',()=>{
+  viewMode=b.dataset.v170View==='date'?'date':'name';
+  try{localStorage.setItem(VIEW_KEY,viewMode)}catch(e){}
+  syncViewToggle();renderLedger().catch(console.error);
+ }));
+ syncViewToggle();
  q('#ledgerMonth')?.addEventListener('change',e=>{state.month=e.target.value;state.allMonths=false;saveState();renderLedger()});
  q('#ledgerAllMonthsBtn')?.addEventListener('click',()=>{state.allMonths=!state.allMonths;q('#ledgerAllMonthsBtn').textContent=state.allMonths?'':'הכול';saveState();renderLedger()});
  q('#ledgerStatusFilter')?.addEventListener('change',e=>{state.statusFilter=FILTERS.has(e.target.value)?e.target.value:'all';saveState();renderLedger()});
@@ -7199,7 +7252,7 @@ window.TreegerCardCollapse={scan};
  ['project:created','project:updated','project:status-changed','project:deleted','project:restored','project:version-restored'].forEach(t=>App.Events.on(t,()=>renderLedger().catch(console.error)));
  }
  document.addEventListener('DOMContentLoaded',()=>{bind();setTimeout(()=>renderLedger().catch(console.error),1100)});
- window.TreegerLedger={render:renderLedger};
+ window.TreegerLedger={render:renderLedger,getViewMode:()=>viewMode};
 })();
 </script>
 <style>
@@ -8902,7 +8955,7 @@ q('#v98AllClientsBtn')?.addEventListener('click',async()=>{q('#v98AllClientsModa
 (function(){
  'use strict';
  const AUX_DATABASES=[{name:'TreegerProjectFiles',store:'files',index:'projectId'},{name:'TreegerCRMPhotos',store:'photos',index:'clientId'},{name:'TreegerPersonalDocuments',store:'documents',index:'category'}];
- const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key);
+ const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key);
  function readAuxiliary(){
   const result={};
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(auxiliaryKey(key))result[key]=localStorage.getItem(key)}}catch(error){if(dbBackend==='localStorage')throw error}
@@ -16750,7 +16803,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=169;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=170;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17584,7 +17637,7 @@ async function pushBackupInner(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:169,device_id:deviceId()}});
+        app_version:170,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17819,7 +17872,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:169,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:170,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
@@ -18337,7 +18390,7 @@ try{
  if(!window.__v168LsHook){
   window.__v168LsHook=true;
   var skip=function(k){return !/^treeger/i.test(String(k||''))
-   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)
+   ||/^treeger:v158:/i.test(k)||/^treeger:v153:/i.test(k)||/^treeger:v169:/i.test(k)||/^treeger:v170:/i.test(k)
    ||k==='treeger:pending-draft-v113'||k==='treeger-v60-safety-backup'};
   var proto=window.Storage&&Storage.prototype;
   if(proto){
