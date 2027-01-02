@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v181</title>
+<title>Treeger v182</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -16809,7 +16809,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=181;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=182;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17643,7 +17643,7 @@ async function pushBackupInner(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:181,device_id:deviceId()}});
+        app_version:182,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17878,7 +17878,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:181,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:182,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
@@ -21064,6 +21064,362 @@ window.TreegerV181={version:181,items:items,addLink:addLink,addFile:addFile,
  update:update,remove:remove,openItem:openItem,render:render,
  categories:categories,normUrl:normUrl,maxFile:MAX_FILE,
  reload:function(){state=load();render();return items()}};
+})();
+</script>
+
+<style id="treeger-v182-style">
+.v182-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.v182-bar .btn{min-height:44px}
+.v182-hint{font-size:.92em;line-height:1.5;margin:6px 0 2px;overflow-wrap:anywhere}
+#treeView:has(#v177PickBanner) .v182-wrap{display:none}
+.v182-modal{position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+.v182-modal[hidden]{display:none}
+.v182-sheet{background:var(--surface,#fff);color:var(--text,#111);width:min(640px,100%);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px;border:1px solid var(--line,#ccc)}
+.v182-sheet h3{margin:0 0 10px;overflow-wrap:anywhere}
+.v182-list{margin:8px 0;padding-inline-start:20px;line-height:1.55;overflow-wrap:anywhere}
+.v182-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.v182-actions .btn{min-height:48px;flex:1 1 150px}
+.v182-warn{color:var(--danger,#c0392b);font-weight:600}
+/* work/folder names fully visible, wrapping (Alexey screenshot 2027-01-02) */
+#treeContainer .tree-name strong{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}
+#treeContainer .folder-item-title{display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35}
+#treeContainer .folder-search-path,#treeContainer .search-path{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+</style>
+<script id="treeger-v182">
+(function(){
+'use strict';
+/* v182 (Alexey, 2027-01-02): export/import of the work price list
+   (מחירון עבודות) as JSON and CSV, with preview before applying.
+   Modes: עדכן והוסף (update matching by folder path + name, keep ids,
+   delete nothing) and החלף הכול (replace all, explicit confirmation,
+   snapshot first). Template CSV is organized by work-type top folders:
+   בנייה חדשה / שיפוץ מלא / שיפוץ חלקי ... Existing folders are never
+   renamed or restructured silently. */
+var q=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+var num=function(v){if(v==null||v==='')return null;var n=Number(String(v).replace(/[₪\s]/g,'').replace(',','.'));return isFinite(n)?n:null};
+var norm=function(s){return String(s||'').trim().replace(/\s+/g,' ').toLowerCase()};
+var uid=function(){try{return crypto.randomUUID()}catch(e){return 'n-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)}};
+var nowIso=function(){return new Date().toISOString()};
+var HEADERS=['תיקייה','תת-תיקייה','עבודה','מחיר','מחיר 2','מחיר 3','יחידה','הערה','שעות','חומרים'];
+var TYPES=['בניה מחדש','בנייה חדשה','שיפוץ מלא','שיפוץ חלקי','תחזוקה ותיקונים','לוחות והגנות','תאורה','בית חכם','עמדות טעינה'];
+
+async function allNodes(){var a=[];try{a=await getAll('nodes')}catch(e){}return Array.isArray(a)?a:[]}
+function pathOf(n,byId){var p=[],cur=n,guard={};while(cur&&cur.parentId&&byId[cur.parentId]&&!guard[cur.id]){guard[cur.id]=1;cur=byId[cur.parentId];p.unshift(cur.name)}return p}
+function isWork(n,nodes){return n&&!n.isFolder&&!nodes.some(function(x){return x.parentId===n.id})}
+function materialsText(m){return (Array.isArray(m)?m:[]).map(function(x){return x.name+(x.qty&&Number(x.qty)!==1?':'+x.qty:'')}).join('; ')}
+function parseMaterials(t){if(!t)return null;return String(t).split(';').map(function(s){s=s.trim();if(!s)return null;var m=s.match(/^(.*?)(?::\s*([\d.]+))?$/);return{name:m[1].trim(),qty:m[2]?Number(m[2]):1}}).filter(Boolean)}
+
+function exportData(nodes){
+ return {app:'Treeger',kind:'price-list',version:182,exportedAt:nowIso(),
+  workTypes:TYPES.slice(),
+  nodes:nodes.map(function(n){return Object.assign({},n)})};
+}
+function csvCell(v){v=v==null?'':String(v);return /[",\n\r;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function toCSV(nodes){
+ var byId={};nodes.forEach(function(n){byId[n.id]=n});
+ var rows=[HEADERS.join(',')];
+ nodes.filter(function(n){return isWork(n,nodes)}).forEach(function(n){
+  var p=pathOf(n,byId);
+  rows.push([p[0]||'',p.slice(1).join(' / '),n.name,
+   n.price1!=null?n.price1:(n.price!=null?n.price:''),
+   n.price2!=null?n.price2:'',n.price3!=null?n.price3:'',
+   n.unit||'',n.note||'',n.hours||'',materialsText(n.materials)].map(csvCell).join(','));
+ });
+ return '﻿'+rows.join('\r\n')+'\r\n';
+}
+function templateCSV(){
+ var ex=[
+  ['בנייה חדשה','שקעים','נקודת שקע רגילה',250,'','','יחידה','דוגמה — אפשר למחוק','',''],
+  ['בנייה חדשה','תאורה','נקודת תאורה',200,'','','יחידה','דוגמה — אפשר למחוק','',''],
+  ['שיפוץ מלא','מטבח','נקודת שקע למטבח',300,'','','יחידה','דוגמה — אפשר למחוק','',''],
+  ['שיפוץ חלקי','תיקונים','החלפת שקע קיים',150,'','','יחידה','דוגמה — אפשר למחוק','',''],
+  ['תחזוקה ותיקונים','','ביקור ובדיקה',250,'','','ביקור','דוגמה — אפשר למחוק','','']];
+ return '﻿'+[HEADERS.join(',')].concat(ex.map(function(r){return r.map(csvCell).join(',')})).join('\r\n')+'\r\n';
+}
+function download(name,text,type){
+ var blob=new Blob([text],{type:type||'text/plain;charset=utf-8'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
+}
+var stamp=function(){return new Date().toISOString().slice(0,10)};
+
+/* ---------- parsing ---------- */
+function parseCSV(text){
+ text=String(text||'').replace(/^﻿/,'');
+ if(!text.trim())throw new Error('הקובץ ריק');
+ var first=text.split(/\r?\n/)[0];
+ var delim=[',',';','\t'].sort(function(a,b){return first.split(b).length-first.split(a).length})[0];
+ var rows=[],row=[],cell='',inQ=false;
+ for(var i=0;i<text.length;i++){var c=text[i];
+  if(inQ){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else inQ=false}else cell+=c}
+  else if(c==='"')inQ=true;
+  else if(c===delim){row.push(cell);cell=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);cell='';rows.push(row);row=[]}
+  else cell+=c;
+ }
+ if(inQ)throw new Error('קובץ CSV פגום: מרכאות לא סגורות');
+ row.push(cell);rows.push(row);
+ rows=rows.filter(function(r){return r.some(function(x){return String(x).trim()})});
+ if(rows.length<2)throw new Error('אין שורות נתונים בקובץ');
+ var head=rows[0].map(norm);
+ var col=function(names){for(var k=0;k<names.length;k++){var ix=head.indexOf(norm(names[k]));if(ix>=0)return ix}return -1};
+ var ix={folder:col(['תיקייה','סוג עבודה','קטגוריה','folder','category']),
+  sub:col(['תת-תיקייה','תת תיקייה','subfolder','sub']),
+  path:col(['נתיב','path']),
+  name:col(['עבודה','שם','שם העבודה','name','work']),
+  price:col(['מחיר','price']),price2:col(['מחיר 2','price2']),price3:col(['מחיר 3','price3']),
+  unit:col(['יחידה','unit']),note:col(['הערה','note']),hours:col(['שעות','hours']),
+  materials:col(['חומרים','materials'])};
+ if(ix.name<0)throw new Error('חסרה עמודת «עבודה» בקובץ');
+ var items=[],errors=[];
+ rows.slice(1).forEach(function(r,ri){
+  var get=function(k){return ix[k]>=0?String(r[ix[k]]==null?'':r[ix[k]]).trim():''};
+  var name=get('name');if(!name){errors.push('שורה '+(ri+2)+': חסר שם עבודה');return}
+  var priceRaw=get('price'),price=num(priceRaw);
+  if(priceRaw&&price==null){errors.push('שורה '+(ri+2)+': מחיר לא תקין «'+priceRaw+'»');return}
+  if(price!=null&&price<0){errors.push('שורה '+(ri+2)+': מחיר שלילי');return}
+  var path=[];
+  if(get('path'))path=get('path').split('/').map(function(s){return s.trim()}).filter(Boolean);
+  else{if(get('folder'))path.push(get('folder'));
+   get('sub').split('/').forEach(function(s){s=s.trim();if(s)path.push(s)})}
+  items.push({path:path,name:name,price:price,price2:num(get('price2')),price3:num(get('price3')),
+   unit:get('unit'),note:get('note'),hours:num(get('hours')),materials:parseMaterials(get('materials'))});
+ });
+ if(errors.length)throw new Error(errors.slice(0,5).join('; '));
+ if(!items.length)throw new Error('לא נמצאו עבודות בקובץ');
+ return{format:'csv',items:items};
+}
+function parseJSON(text){
+ var d;try{d=JSON.parse(text)}catch(e){throw new Error('קובץ JSON פגום')}
+ var nodes=Array.isArray(d)?d:(d&&Array.isArray(d.nodes)?d.nodes:null);
+ if(!nodes||!nodes.length)throw new Error('בקובץ JSON אין מחירון');
+ var byId={};nodes.forEach(function(n){if(n&&n.id)byId[n.id]=n});
+ var items=[],errors=[];
+ nodes.forEach(function(n,i){
+  if(!n||!String(n.name||'').trim()){errors.push('פריט '+(i+1)+': חסר שם');return}
+  if(n.isFolder)return;
+  var price=num(n.price1!=null?n.price1:n.price);
+  if(price!=null&&price<0){errors.push('«'+n.name+'»: מחיר שלילי');return}
+  items.push({path:pathOf(n,byId),name:String(n.name).trim(),price:price,
+   price2:num(n.price2),price3:num(n.price3),unit:n.unit||'',note:n.note||'',
+   hours:num(n.hours),materials:Array.isArray(n.materials)?n.materials:null,
+   sourceId:n.id||null,raw:n});
+ });
+ /* empty folders survive a JSON round-trip */
+ var folders=nodes.filter(function(n){return n&&n.isFolder}).map(function(n){
+  return{path:pathOf(n,byId).concat([String(n.name).trim()]),sourceId:n.id||null}});
+ if(errors.length)throw new Error(errors.slice(0,5).join('; '));
+ if(!items.length&&!folders.length)throw new Error('לא נמצאו עבודות בקובץ');
+ return{format:'json',items:items,folders:folders};
+}
+function parseImport(text,fileName){
+ text=String(text||'');
+ if(/\.json$/i.test(fileName||'')||/^\s*[\[{]/.test(text))return parseJSON(text);
+ return parseCSV(text);
+}
+
+/* ---------- preview ---------- */
+function keyOf(path,name){return path.map(norm).join('/')+'|'+norm(name)}
+async function preview(parsed){
+ var nodes=await allNodes(),byId={};nodes.forEach(function(n){byId[n.id]=n});
+ var folderPaths={},workByKey={};
+ nodes.forEach(function(n){
+  if(n.isFolder)folderPaths[pathOf(n,byId).concat([n.name]).map(norm).join('/')]=n;
+  else if(isWork(n,nodes))workByKey[keyOf(pathOf(n,byId),n.name)]=n;
+ });
+ var seen={},conflicts=[],addWorks=[],updWorks=[],same=0,newFolders={};
+ (parsed.folders||[]).forEach(function(f){
+  var k=f.path.map(norm).join('/');
+  if(!folderPaths[k])newFolders[k]=f.path;
+ });
+ parsed.items.forEach(function(it){
+  var k=keyOf(it.path,it.name);
+  if(seen[k]){conflicts.push('כפילות בקובץ: '+(it.path.concat([it.name]).join(' / ')));return}
+  seen[k]=1;
+  for(var i=1;i<=it.path.length;i++){
+   var fk=it.path.slice(0,i).map(norm).join('/');
+   if(!folderPaths[fk])newFolders[fk]=it.path.slice(0,i);
+   if(workByKey[keyOf(it.path.slice(0,i-1),it.path[i-1])])
+    conflicts.push('«'+it.path[i-1]+'» כבר קיימת כעבודה, לא כתיקייה');
+  }
+  var cur=workByKey[k];
+  if(!cur)addWorks.push(it);
+  else{
+   var curPrice=num(cur.price1!=null?cur.price1:cur.price);
+   if(it.price!=null&&curPrice!==it.price)
+    updWorks.push({item:it,node:cur,from:curPrice,to:it.price});
+   else same++;
+  }
+ });
+ return{nodes:nodes,newFolders:Object.keys(newFolders).map(function(k){return newFolders[k]}),
+  addWorks:addWorks,updWorks:updWorks,same:same,conflicts:conflicts,
+  totalWorks:parsed.items.length,currentWorks:Object.keys(workByKey).length};
+}
+
+/* ---------- apply ---------- */
+async function snapshotFirst(){
+ try{if(typeof createSnapshot==='function')await createSnapshot('manual','לפני ייבוא מחירון')}catch(e){}
+}
+async function applyImport(parsed,mode){
+ if(mode!=='replace'&&mode!=='update')throw new Error('מצב ייבוא לא ידוע');
+ var pv=await preview(parsed);
+ if(pv.conflicts.length&&mode==='update')
+  throw new Error('יש התנגשויות בקובץ: '+pv.conflicts[0]);
+ await snapshotFirst();
+ var nodes=pv.nodes.slice(),byId={};nodes.forEach(function(n){byId[n.id]=n});
+ if(mode==='replace'){
+  for(var i=0;i<nodes.length;i++)await del('nodes',nodes[i].id);
+  nodes=[];byId={};
+ }
+ var folderByKey={};
+ nodes.forEach(function(n){if(n.isFolder)
+  folderByKey[pathOf(n,byId).concat([n.name]).map(norm).join('/')]=n});
+ async function ensureFolder(path){
+  var parentId=null;
+  for(var i=0;i<path.length;i++){
+   var k=path.slice(0,i+1).map(norm).join('/');
+   var f=folderByKey[k];
+   if(!f){
+    f={id:uid(),name:path[i],parentId:parentId,isFolder:true,price:null,price1:null,
+     price2:null,price3:null,hours:0,materials:[],createdAt:nowIso(),updatedAt:nowIso()};
+    await put('nodes',f);nodes.push(f);byId[f.id]=f;folderByKey[k]=f;
+   }
+   parentId=f.id;
+  }
+  return parentId;
+ }
+ for(var fi=0;fi<(parsed.folders||[]).length;fi++)await ensureFolder(parsed.folders[fi].path);
+ var workByKey={};
+ nodes.forEach(function(n){if(isWork(n,nodes))workByKey[keyOf(pathOf(n,byId),n.name)]=n});
+ var added=0,updated=0;
+ for(var wi=0;wi<parsed.items.length;wi++){
+  var it=parsed.items[wi],parentId=await ensureFolder(it.path);
+  var cur=mode==='update'?workByKey[keyOf(it.path,it.name)]:null;
+  if(cur){
+   var next=Object.assign({},cur,{updatedAt:nowIso()});
+   if(it.price!=null){next.price=it.price;next.price1=it.price}
+   if(it.price2!=null)next.price2=it.price2;
+   if(it.price3!=null)next.price3=it.price3;
+   if(it.unit)next.unit=it.unit;
+   if(it.note)next.note=it.note;
+   if(it.hours!=null)next.hours=it.hours;
+   if(it.materials&&it.materials.length)next.materials=it.materials;
+   await put('nodes',next);
+   Object.assign(cur,next);updated++;
+  }else{
+   var node={id:(mode==='replace'&&it.sourceId&&!byId[it.sourceId])?it.sourceId:uid(),
+    name:it.name,parentId:parentId,isFolder:false,
+    price:it.price,price1:it.price,price2:it.price2,price3:it.price3,
+    hours:it.hours||0,materials:it.materials||[],
+    createdAt:nowIso(),updatedAt:nowIso()};
+   if(it.unit)node.unit=it.unit;
+   if(it.note)node.note=it.note;
+   await put('nodes',node);nodes.push(node);byId[node.id]=node;added++;
+  }
+ }
+ try{if(typeof loadNodes==='function')await loadNodes()}catch(e){}
+ return{added:added,updated:updated,mode:mode,
+  folders:pv.newFolders.length,preview:pv};
+}
+
+/* ---------- UI ---------- */
+var pending=null;
+function toast(msg){var m=q('#nodeMessage');if(m)m.textContent=msg}
+function closeModal(){var m=q('#v182Modal');if(m)m.hidden=true;pending=null}
+function showPreview(parsed,pv,fileName){
+ pending=parsed;
+ var m=q('#v182Modal');if(!m)return;
+ var upd=pv.updWorks.slice(0,8).map(function(u){
+  return '<li>'+esc(u.item.path.concat([u.item.name]).join(' / '))+': '+
+   esc(u.from==null?'—':u.from)+' ₪ ← '+esc(u.to)+' ₪</li>'}).join('');
+ q('#v182Sheet').innerHTML=
+  '<h3>ייבוא מחירון — תצוגה מקדימה</h3>'+
+  '<div class="muted">'+esc(fileName||'')+'</div>'+
+  '<ul class="v182-list">'+
+  '<li>עבודות בקובץ: <b>'+pv.totalWorks+'</b></li>'+
+  '<li>תיקיות חדשות: <b>'+pv.newFolders.length+'</b>'+
+   (pv.newFolders.length?' ('+esc(pv.newFolders.slice(0,6).map(function(p){return p.join(' / ')}).join(', '))+')':'')+'</li>'+
+  '<li>עבודות חדשות: <b>'+pv.addWorks.length+'</b></li>'+
+  '<li>מחירים שיתעדכנו: <b>'+pv.updWorks.length+'</b></li>'+
+  '<li>ללא שינוי: <b>'+pv.same+'</b></li></ul>'+
+  (upd?'<div>שינויי מחיר:</div><ul class="v182-list">'+upd+'</ul>':'')+
+  (pv.conflicts.length?'<div class="v182-warn">התנגשויות: '+esc(pv.conflicts.slice(0,4).join('; '))+'</div>':'')+
+  '<div class="muted">«עדכן והוסף» לא מוחק כלום ושומר על הקישורים לשאלונים ולהצעות. '+
+  '«החלף הכול» מוחק את המחירון הנוכחי ('+pv.currentWorks+' עבודות) ובונה אותו מהקובץ; '+
+  'לפני ההחלפה נשמר צילום מצב.</div>'+
+  '<div class="v182-actions">'+
+  '<button type="button" class="btn" id="v182ApplyUpdate">עדכן והוסף</button>'+
+  '<button type="button" class="btn danger" id="v182ApplyReplace">החלף הכול</button>'+
+  '<button type="button" class="btn ghost" id="v182Cancel">ביטול</button></div>';
+ m.hidden=false;
+ q('#v182Cancel').addEventListener('click',closeModal);
+ q('#v182ApplyUpdate').addEventListener('click',function(){doApply('update')});
+ q('#v182ApplyReplace').addEventListener('click',function(){
+  if(!confirm('להחליף את כל המחירון? המחירון הנוכחי יימחק וייבנה מהקובץ. לפני כן נשמר צילום מצב.'))return;
+  doApply('replace');
+ });
+}
+async function doApply(mode){
+ if(!pending)return;
+ var parsed=pending;closeModal();
+ try{
+  var r=await applyImport(parsed,mode);
+  toast('המחירון יובא: נוספו '+r.added+', עודכנו '+r.updated);
+ }catch(e){alert('הייבוא נכשל: '+(e&&e.message||e))}
+}
+function mount(){
+ var view=q('#treeView');if(!view||q('#v182Bar'))return;
+ var card=view.querySelector('.card');if(!card)return;
+ var wrap=document.createElement('div');wrap.className='v182-wrap';
+ wrap.innerHTML=
+  '<div class="v182-bar" id="v182Bar">'+
+  '<button type="button" class="btn ghost" id="v182ExportJson">ייצוא JSON</button>'+
+  '<button type="button" class="btn ghost" id="v182ExportCsv">ייצוא CSV</button>'+
+  '<button type="button" class="btn" id="v182ImportBtn">ייבוא קובץ מחירון</button>'+
+  '<button type="button" class="btn ghost" id="v182Template">הורד תבנית</button>'+
+  '<input type="file" id="v182File" accept=".json,.csv,.txt,application/json,text/csv" hidden>'+
+  '</div>'+
+  '<div class="v182-hint muted">אפשר לייצא את המחירון לקובץ, לערוך אותו בטבלה ולייבא בחזרה. '+
+  'התבנית מסודרת לפי סוגי עבודה: בנייה חדשה, שיפוץ מלא, שיפוץ חלקי ועוד — '+
+  'תיקייה עליונה לסוג העבודה, בפנים תת-תיקיות ועבודות עם מחירים. '+
+  'אפשר גם לשלוח ל-Muse צילום או רשימה של המחירון שלך, והוא יכין קובץ לייבוא.</div>';
+ var search=card.querySelector('#treeSearch');
+ var anchor=search?search.closest('div'):null;
+ if(anchor&&anchor.parentNode===card)card.insertBefore(wrap,anchor);
+ else card.appendChild(wrap);
+ var modal=document.createElement('div');
+ modal.id='v182Modal';modal.className='v182-modal';modal.hidden=true;
+ modal.innerHTML='<div class="v182-sheet" id="v182Sheet" role="dialog" aria-modal="true"></div>';
+ document.body.appendChild(modal);
+ modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
+ q('#v182ExportJson').addEventListener('click',async function(){
+  download('treeger-mehiron-'+stamp()+'.json',
+   JSON.stringify(exportData(await allNodes()),null,2),'application/json')});
+ q('#v182ExportCsv').addEventListener('click',async function(){
+  download('treeger-mehiron-'+stamp()+'.csv',toCSV(await allNodes()),'text/csv;charset=utf-8')});
+ q('#v182Template').addEventListener('click',function(){
+  download('treeger-mehiron-template.csv',templateCSV(),'text/csv;charset=utf-8')});
+ q('#v182ImportBtn').addEventListener('click',function(){q('#v182File').click()});
+ q('#v182File').addEventListener('change',async function(e){
+  var f=e.target.files&&e.target.files[0];e.target.value='';
+  if(!f)return;
+  try{
+   var text=await f.text();
+   var parsed=parseImport(text,f.name);
+   showPreview(parsed,await preview(parsed),f.name);
+  }catch(err){alert('לא ניתן לייבא את הקובץ: '+(err&&err.message||err))}
+ });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);
+else mount();
+setTimeout(mount,600);setTimeout(mount,2000);
+
+window.TreegerV182={version:182,workTypes:TYPES.slice(),
+ exportData:exportData,toCSV:toCSV,templateCSV:templateCSV,
+ parseImport:parseImport,parseCSV:parseCSV,parseJSON:parseJSON,
+ preview:preview,applyImport:applyImport,allNodes:allNodes};
 })();
 </script>
 
