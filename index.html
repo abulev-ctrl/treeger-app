@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v179</title>
+<title>Treeger v180</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -8955,7 +8955,7 @@ q('#v98AllClientsBtn')?.addEventListener('click',async()=>{q('#v98AllClientsModa
 (function(){
  'use strict';
  const AUX_DATABASES=[{name:'TreegerProjectFiles',store:'files',index:'projectId'},{name:'TreegerCRMPhotos',store:'photos',index:'clientId'},{name:'TreegerPersonalDocuments',store:'documents',index:'category'}];
- const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key)&&!/^treeger:v173:/.test(key)&&!/^treeger:v174:/.test(key)&&!/^treeger:v175:/.test(key)&&!/^treeger:v176:/.test(key)&&!/^treeger:v177:/.test(key)&&!/^treeger:v178:/.test(key)&&!/^treeger:v179:/.test(key);
+ const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key)&&!/^treeger:v173:/.test(key)&&!/^treeger:v174:/.test(key)&&!/^treeger:v175:/.test(key)&&!/^treeger:v176:/.test(key)&&!/^treeger:v177:/.test(key)&&!/^treeger:v178:/.test(key)&&!/^treeger:v179:/.test(key)&&!/^treeger:v180:/.test(key);
  function readAuxiliary(){
   const result={};
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(auxiliaryKey(key))result[key]=localStorage.getItem(key)}}catch(error){if(dbBackend==='localStorage')throw error}
@@ -9294,7 +9294,7 @@ const TreegerVisits=(()=>{
  async function sync(p){const events=(await getAll('events')).filter(e=>String(e.projectId)===String(p.id)),used=new Set();for(const v of list(p).filter(v=>v.date)){const e=events.find(e=>e.visitId===v.id&&!used.has(e.id))||events.find(e=>e.date===v.date&&!used.has(e.id)&&(!e.visitId||!list(p).some(other=>other.id===e.visitId)));const id=e?.id||uid(),x=v.schedule||{};used.add(id);await put('events',{...(e||{}),id,visitId:v.id,projectId:p.id,date:v.date,text:[p.client,p.name].filter(Boolean).join(' — '),client:p.client,address:p.address,status:p.status,manual:false,startTime:x.startTime||'06:30',duration:Number(x.duration)||0,endTime:x.endTime||'',updatedAt:new Date().toISOString(),createdAt:e?.createdAt||new Date().toISOString()})}for(const e of events)if(!used.has(e.id))await del('events',e.id)}
  function history(p){let host=q('#v119History');const card=q('.project-schedule-card');if(!card)return;if(!host){host=document.createElement('div');host.id='v119History';card.appendChild(host)}const active=q('#calcView').dataset.projectId?q('#calcView').dataset.visitId:'';const vs=list(p).filter(v=>v.date&&v.id!==active).sort((a,b)=>a.date.localeCompare(b.date));host.hidden=!vs.length;host.replaceChildren();if(!vs.length)return;const title=document.createElement('strong');title.textContent='שעות עבודה מביקורים קודמים';host.append(title);let total=0;for(const v of vs){const row=document.createElement('div');row.className='v119-visit-row';const d=document.createElement('span'),h=document.createElement('span');d.textContent=v.date.split('-').reverse().join('.');const n=Number(v.schedule?.duration)||0;h.textContent=n+' שעות';total+=n;row.append(d,h);host.append(row)}const sum=document.createElement('div');sum.className='v119-visit-total';sum.textContent='סה״כ: '+total+' שעות';host.append(sum)}
  async function refreshHistory(){const v=q('#calcView'),ps=await getAll('projects');history(ps.find(p=>String(p.id)===v.dataset.projectId)||null) /* v146: records by project id, never by name */}
- async function prefill(client,name){const view=q('#calcView');if(view.classList.contains('reminder-mode')||view.dataset.projectId)return;const ps=await getAll('projects'),p=match(ps,client,name);if(!p||norm(q('#calcClient').value)!==norm(client)||norm(q('#calcProject').value)!==norm(name))return;const date=q('#calcDate').value,schedule=window.TreegerV86.readSchedule();clearTimeout(projectAutoSaveTimer);loadProject(p);view.dataset.projectId='';delete view.dataset.visitId;var v139Paid=q('#v128PaidInput');if(v139Paid)v139Paid.value=0;try{sessionStorage.removeItem('treeger:v128:paidDraft')}catch(e){}try{localStorage.removeItem('treeger:v128:paidDraft')}catch(e){} /* v139: a new form must not inherit the loaded project's paid sum */q('#calcDate').value=date;window.TreegerV86.setSchedule(schedule);projectDirty=false;view.dataset.v146TemplateFrom=p.id;await window.TreegerV88?.setMemo?.({notes:[],checklist:[]});window.TreegerV86?.setPhotos?.([]);var pn=q('#calcPrivateNote');if(pn)pn.value='';history(null);renderCalc();await saveCurrentDraft()} /* v146: suggestion is a template; records stay with their project */
+ async function prefill(client,name){const view=q('#calcView');if(view.classList.contains('reminder-mode')||view.dataset.projectId)return;const ps=await getAll('projects'),p=match(ps,client,name);if(!p||norm(q('#calcClient').value)!==norm(client)||norm(q('#calcProject').value)!==norm(name))return;const date=q('#calcDate').value,schedule=window.TreegerV86.readSchedule();clearTimeout(projectAutoSaveTimer);await loadProject(p);view.dataset.projectId='';delete view.dataset.visitId;var v139Paid=q('#v128PaidInput');if(v139Paid)v139Paid.value=0;try{sessionStorage.removeItem('treeger:v128:paidDraft')}catch(e){}try{localStorage.removeItem('treeger:v128:paidDraft')}catch(e){} /* v139: a new form must not inherit the loaded project's paid sum */q('#calcDate').value=date;window.TreegerV86.setSchedule(schedule);projectDirty=false;view.dataset.v146TemplateFrom=p.id;await window.TreegerV88?.setMemo?.({notes:[],checklist:[]});window.TreegerV86?.setPhotos?.([]);var pn=q('#calcPrivateNote');if(pn)pn.value='';history(null);renderCalc();await saveCurrentDraft()} /* v146: suggestion is a template; records stay with their project */
  function duplicateGroups(ps){const groups=new Map();for(const p of ps.filter(work)){if(!norm(p.client)||!norm(p.name))continue;const key=JSON.stringify([norm(p.client),norm(p.name)]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p)}return [...groups.values()].filter(g=>g.length>1)}
  async function consolidate(){
   const ps=await getAll('projects'),groups=duplicateGroups(ps);if(!groups.length)return alert('אין פרויקטים כפולים');
@@ -14314,8 +14314,14 @@ async function loadShared(current){
   var settings=await getAll('settings');
   var rec=settings.find(function(x){return x.id===sharedRecordId(current)});
   if(!rec&&current.sharedGroupId){
-   /* migrate the legacy name-keyed record once, keep the original */
-   var legacy=settings.find(function(x){return x.id==='v146-shared:'+groupKey(current)});
+   /* migrate the legacy name-keyed record once, keep the original.
+      v180: a project created after the migration with its own group
+      (grp-<own id>) never joined that record and must not inherit it. */
+   var stamp180=settings.find(function(x){return x.id==='v156-shared-migration'});
+   var legacyOk180=!current.createdAt||!stamp180||
+    String(current.createdAt)<=String(stamp180.at)||
+    String(current.sharedGroupId)!=='grp-'+String(current.id);
+   var legacy=legacyOk180?settings.find(function(x){return x.id==='v146-shared:'+groupKey(current)}):null;
    if(legacy){
     rec=JSON.parse(JSON.stringify(legacy));
     rec.id=sharedRecordId(current);rec.groupId=String(current.sharedGroupId);
@@ -14463,7 +14469,7 @@ setTimeout(install,1800);
 setInterval(function(){ensureBottom();ensureHoursCollapse();renderShared()},3000); /* v155 */
 document.addEventListener('input',function(){paintPayHint()},true);
 window.TreegerV146={ensureBottom:ensureBottom,renderPayments:renderPayments,renderShared:renderShared,
- groupKey:groupKey,sharedGroup:sharedGroup,isCombined:isCombined,validDate:validDate};
+ groupKey:groupKey,sharedGroup:sharedGroup,isCombined:isCombined,validDate:validDate,ensureGroupId:ensureGroupId};
 })();
 </script>
 
@@ -16803,7 +16809,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=179;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=180;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17637,7 +17643,7 @@ async function pushBackupInner(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:179,device_id:deviceId()}});
+        app_version:180,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17872,7 +17878,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:179,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:180,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
@@ -17999,10 +18005,10 @@ async function render(){
   b.classList.toggle('active',b.dataset.v167Tab===activeTab)});
  var body=q('#v167Body');if(!body)return;
  var id=projectId();
- if(!id){body.innerHTML='<div class="empty">שמור את הפרויקט תחילה — אז יופיעו כאן ביקורים, תזכורות, תמונות, תוכניות, מסמכים והערות.</div>';return}
+ if(!id){body.innerHTML='<div class="empty">שמור את הפרויקט תחילה — אז יופיעו כאן ביקורים, תזכורות, תמונות, תוכניות, מסמכים והערות.</div>';var m180=document.createElement('span');m180.dataset.v178Marker='1';m180.hidden=true;body.appendChild(m180);return}
  var p=await fetchProject(id);
  if(seq!==renderSeq)return;
- if(!p){body.innerHTML='<div class="empty">הפרויקט לא נמצא</div>';return}
+ if(!p){body.innerHTML='<div class="empty">הפרויקט לא נמצא</div>';var m180b=document.createElement('span');m180b.dataset.v178Marker='1';m180b.hidden=true;body.appendChild(m180b);return}
  await ensureShared(p);
  if(seq!==renderSeq)return;
  if(activeTab==='visits')renderVisits(body,p);
@@ -19498,14 +19504,18 @@ async function sharedCtx(p){
  var V=window.TreegerV146;
  if(!V||!isCombined(p))return null;
  var projects=await getAll('projects');
+ if(!p.sharedGroupId&&V.ensureGroupId){try{p=await V.ensureGroupId(p,projects)}catch(e){}}
  var group=V.sharedGroup(projects,p);
  if(!group||group.length<1)return null;
  var gid=p.sharedGroupId||null;
- var recId=gid?('v156-shared:'+gid):('v146-shared:'+V.groupKey(p));
+ var recId=gid?('v156-shared:'+gid):('v180-shared:'+p.id);
  var settings=await getAll('settings');
  var rec=settings.find(function(x){return x.id===recId})||null;
- if(!rec&&gid){var legacy=settings.find(function(x){return x.id==='v146-shared:'+V.groupKey(p)});
-  if(legacy)rec=legacy;}
+ if(!rec&&gid){var stamp180=settings.find(function(x){return x.id==='v156-shared-migration'});
+  var legacyOk180=!p.createdAt||!stamp180||String(p.createdAt)<=String(stamp180.at)||
+   String(gid)!=='grp-'+String(p.id);
+  if(legacyOk180){var legacy=settings.find(function(x){return x.id==='v146-shared:'+V.groupKey(p)});
+   if(legacy){rec=legacy;rec.id=recId;}}}
  if(rec){rec.notes=Array.isArray(rec.notes)?rec.notes:[];rec.photos=Array.isArray(rec.photos)?rec.photos:[]}
  return {group:group,rec:rec||{id:recId,notes:[],photos:[]}};
 }
@@ -20000,10 +20010,10 @@ async function render(){
   var body=q('#v167Body');if(!body)return;
   body.classList.add('v178-wrap');body.dataset.v178='1';
   var id=projectId();
-  if(!id){body.innerHTML='<div class="empty">שמור את הפרויקט תחילה — אז יופיעו כאן ביקורים, תזכורות, תמונות, תוכניות, מסמכים והערות.</div>';return}
+  if(!id){body.innerHTML='<div class="empty">שמור את הפרויקט תחילה — אז יופיעו כאן ביקורים, תזכורות, תמונות, תוכניות, מסמכים והערות.</div>';var m180=document.createElement('span');m180.dataset.v178Marker='1';m180.hidden=true;body.appendChild(m180);return}
   var p=await fetchProject(id);
   if(mySeq!==seq)return;
-  if(!p){body.innerHTML='<div class="empty">הפרויקט לא נמצא</div>';return}
+  if(!p){body.innerHTML='<div class="empty">הפרויקט לא נמצא</div>';var m180b=document.createElement('span');m180b.dataset.v178Marker='1';m180b.hidden=true;body.appendChild(m180b);return}
   if(activeTab==='visits')renderVisits(body,p);
   else if(activeTab==='reminders')await renderReminders(body,p);
   else if(activeTab==='photos')await renderPhotos(body,p);
@@ -20322,6 +20332,216 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
 else init();
+})();
+</script>
+
+
+<!-- Treeger v180 (Alexey, 2027-01-02): a new work must not inherit another
+     project's records. Report: he created a work, named it חופש, saved,
+     and Lyuba's רשימת משימות was inside. Root causes fixed here and in
+     the build edits: (1) renaming the client/work in an open project
+     form autosaved over that project (the old detach-if-different
+     guard was overwritten by later wrappers and never cleared the
+     records), so the "new" work was the old project renamed with its
+     checklist, notes, photos and money; (2) a new form could still
+     carry another project's memo/photos/internal note by id (template
+     prefill race, restored draft); (3) clearing the form called
+     setMemo(blank) while the old project was still bound, patching a
+     blank memo into it; (4) duplicating a project copied memo, photos,
+     internal note, doc links, visits and the shared-memory group;
+     (5) a new מחיר כולל project could read the legacy name-keyed
+     shared record of a same-name group it never joined; (6) the v178
+     tabs observer looped forever on an unsaved form (no marker in the
+     early return), saturating the phone while a new work was open.
+     Nothing already saved is deleted or cleaned by this layer: a
+     חופש that already holds copied tasks keeps them until Alexey
+     deletes them by hand. -->
+<script id="treeger-v180">
+(function(){
+'use strict';
+var q=function(s){return document.querySelector(s)};
+var norm=function(s){return String(s||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('he-IL')};
+var clone=function(x){return JSON.parse(JSON.stringify(x==null?null:x))};
+function boundId(){var v=q('#calcView');return v?String(v.dataset.projectId||''):''}
+function formClient(){return q('#calcClient')?q('#calcClient').value.trim():''}
+function formName(){return q('#calcProject')?q('#calcProject').value.trim():''}
+function isBlankMemo(m){return !m||(!(m.notes&&m.notes.length)&&!(m.checklist&&m.checklist.length))}
+async function fetchProject(id){
+ if(!id||typeof getAll!=='function')return null;
+ try{var ps=await getAll('projects');
+  return ps.find(function(p){return String(p.id)===String(id)})||null}catch(e){return null}}
+
+/* Records that belong to a different saved project never ride into a
+   new one: notes/tasks/photos are dropped by id when the same id
+   lives in another project. Records Alexey typed into this form have
+   fresh ids and stay. */
+async function stripInherited(){
+ if(boundId()||typeof getAll!=='function')return false;
+ var projects=[];
+ try{projects=await getAll('projects')}catch(e){return false}
+ var memoIds={},photoIds={},photoUrls={},internalNotes={};
+ projects.forEach(function(p){
+  if(!p||p.deletedAt)return;
+  ((p.memo&&p.memo.notes)||[]).forEach(function(n){if(n&&n.id!=null)memoIds[String(n.id)]=1});
+  ((p.memo&&p.memo.checklist)||[]).forEach(function(c){if(c&&c.id!=null)memoIds[String(c.id)]=1});
+  (p.photos||[]).forEach(function(ph){
+   if(ph&&ph.id!=null)photoIds[String(ph.id)]=1;
+   if(ph&&ph.dataUrl)photoUrls[String(ph.dataUrl)]=1});
+  if(p.internalNote)internalNotes[String(p.internalNote)]=1;
+ });
+ var changed=false;
+ try{
+  if(window.TreegerV88&&TreegerV88.getMemo&&TreegerV88.setMemo){
+   var memo=TreegerV88.getMemo()||{notes:[],checklist:[]};
+   var notes=(memo.notes||[]).filter(function(n){return !(n&&n.id!=null&&memoIds[String(n.id)])});
+   var checks=(memo.checklist||[]).filter(function(c){return !(c&&c.id!=null&&memoIds[String(c.id)])});
+   if(notes.length!==(memo.notes||[]).length||checks.length!==(memo.checklist||[]).length){
+    await TreegerV88.setMemo({notes:notes,checklist:checks});changed=true}
+  }
+ }catch(e){}
+ try{
+  if(window.TreegerV86&&TreegerV86.getPhotos&&TreegerV86.setPhotos){
+   var photos=TreegerV86.getPhotos()||[];
+   var kept=photos.filter(function(ph){
+    return !(ph&&((ph.id!=null&&photoIds[String(ph.id)])||
+     (ph.dataUrl&&photoUrls[String(ph.dataUrl)])))});
+   if(kept.length!==photos.length){TreegerV86.setPhotos(kept);changed=true}
+  }
+ }catch(e){}
+ var pn=q('#calcPrivateNote');
+ if(pn&&pn.value&&internalNotes[String(pn.value)]){pn.value='';changed=true}
+ return changed;
+}
+
+/* Changing the client or the work name in an open project form means
+   a separate new work (the old detach design), never a silent rename
+   of the bound project with all its records and money. The bound
+   project is left exactly as saved; the form keeps only the new
+   client/name/date/status/schedule Alexey typed. */
+var detaching=false;
+async function detachIfRenamed(){
+ if(detaching)return false;
+ var id=boundId();if(!id)return false;
+ var client=formClient(),name=formName();
+ if(!client||!name)return false;
+ var saved=await fetchProject(id);if(!saved)return false;
+ if(norm(saved.client)===norm(client)&&norm(saved.name)===norm(name))return false;
+ detaching=true;
+ try{
+  var view=q('#calcView');
+  view.dataset.projectId='';delete view.dataset.visitId;
+  delete view.dataset.archiveEstimateId;
+  view.dataset.v180DetachedFrom=id;
+  try{projectDirty=false}catch(e){}
+  try{calcItems=[]}catch(e){}
+  if(q('#calcNote'))q('#calcNote').value='';
+  if(norm(saved.client)!==norm(client)&&q('#calcAddress'))q('#calcAddress').value='';
+  if(q('#calcPrivateNote'))q('#calcPrivateNote').value='';
+  if(q('#calcDiscount'))q('#calcDiscount').value=0;
+  var paid=q('#v128PaidInput');if(paid)paid.value=0;
+  try{sessionStorage.removeItem('treeger:v128:paidDraft')}catch(e){}
+  try{localStorage.removeItem('treeger:v128:paidDraft')}catch(e){}
+  try{if(window.TreegerV86&&TreegerV86.setPhotos)TreegerV86.setPhotos([])}catch(e){}
+  try{if(window.TreegerV88&&TreegerV88.setMemo)
+   await TreegerV88.setMemo({notes:[],checklist:[]})}catch(e){}
+  try{if(typeof renderCalc==='function')renderCalc()}catch(e){}
+  try{if(typeof saveCurrentDraft==='function')await saveCurrentDraft()}catch(e){}
+  var status=q('#draftStatus');
+  if(status){status.textContent='עבודה חדשה — תיווצר שורה נפרדת';
+   setTimeout(function(){if(status.textContent==='עבודה חדשה — תיווצר שורה נפרדת')
+    status.textContent=''},2600)}
+  return true;
+ }finally{detaching=false}
+}
+
+function wrapSave(){
+ var base=window.saveEstimate;
+ if(typeof base!=='function'||base.__v180)return;
+ var wrapped=async function(){
+  await detachIfRenamed();
+  if(!boundId())await stripInherited();
+  return base.apply(this,arguments)};
+ wrapped.__v180=true;window.saveEstimate=wrapped;
+ try{saveEstimate=wrapped}catch(e){}
+ var btn=q('#saveEstimateBtn');
+ if(btn&&btn.onclick&&!btn.onclick.__v180){
+  var oldClick=btn.onclick;
+  var click=async function(ev){
+   await detachIfRenamed();
+   if(!boundId())await stripInherited();
+   return oldClick.call(this,ev)};
+  click.__v180=true;btn.onclick=click;
+ }
+}
+function wrapAutoSave(){
+ var base=window.autoSaveOpenProject;
+ if(typeof base!=='function'||base.__v180)return;
+ var wrapped=async function(projectId,options){
+  if(await detachIfRenamed())return true;
+  return base.apply(this,arguments)};
+ wrapped.__v180=true;window.autoSaveOpenProject=wrapped;
+ try{autoSaveOpenProject=wrapped}catch(e){}
+}
+/* Clearing/resetting the form must not patch a blank memo into the
+   project that is still bound. A blank setMemo while the bound
+   project still holds records is a form reset: unbind first. When
+   the bound project's stored memo is already blank (the notes tab
+   saved the deletion itself), the binding stays. */
+function wrapSetMemo(){
+ if(!window.TreegerV88||typeof TreegerV88.setMemo!=='function'||
+    TreegerV88.setMemo.__v180)return;
+ var base=TreegerV88.setMemo;
+ var wrapped=async function(value){
+  var id=boundId();
+  if(id&&isBlankMemo(value)){
+   var saved=await fetchProject(id);
+   if(saved&&!isBlankMemo(saved.memo)){
+    var view=q('#calcView');
+    view.dataset.projectId='';delete view.dataset.visitId;
+   }
+  }
+  return base.apply(this,arguments)};
+ wrapped.__v180=true;TreegerV88.setMemo=wrapped;
+}
+/* A duplicate is a template: works/materials/client/address carry,
+   records, photos, visits, money and shared memory do not. */
+function wrapDuplicate(){
+ var base=window.duplicateProject;
+ if(typeof base!=='function'||base.__v180)return;
+ var wrapped=async function(source){
+  if(!source)return;
+  var now=new Date().toISOString();
+  var copy=clone(source);
+  copy.id=(typeof uid==='function'?uid():'copy-'+Date.now());
+  copy.name=(source.name||'פרויקט')+' — עותק';
+  copy.status='not_taken';copy.date='';copy.latestEstimateId='';
+  copy.createdAt=now;copy.updatedAt=now;
+  delete copy.doneAt;delete copy.paidAt;delete copy.actualIncome;
+  delete copy.actualMaterialsCost;delete copy.actualOtherCost;
+  delete copy.actualHours;delete copy.actualComment;delete copy.factUpdatedAt;
+  delete copy.paidAuto;delete copy.statusBeforePaid;delete copy.statusDates;
+  delete copy.sharedGroupId;delete copy.activeVisitId;
+  copy.payments=[];copy.paidUnitKeys=[];delete copy.paidThroughDate;
+  copy.moneyModelV133=true;
+  copy.memo={notes:[],checklist:[]};copy.photos=[];copy.internalNote='';
+  copy.docLinks=[];copy.visits=[];copy.history=[];
+  if(typeof addProjectHistory==='function')
+   addProjectHistory(copy,'duplicated',
+    'נוצר העותק מהפרויקט: '+(source.client||'')+' — '+(source.name||''));
+  await put('projects',copy);
+  try{if(typeof renderProjects==='function')await renderProjects()}catch(e){}
+  alert('נוצר עותק בלי רשומות, משימות, תמונות ותשלומים של הפרויקט המקורי.');
+  return copy};
+ wrapped.__v180=true;window.duplicateProject=wrapped;
+ try{duplicateProject=wrapped}catch(e){}
+}
+function install(){wrapSave();wrapAutoSave();wrapSetMemo();wrapDuplicate()}
+install();
+if(document.readyState==='loading')
+ document.addEventListener('DOMContentLoaded',install);
+setTimeout(install,600);setTimeout(install,1800);
+window.TreegerV180={version:180,detachIfRenamed:detachIfRenamed,
+ stripInherited:stripInherited,install:install};
 })();
 </script>
 
