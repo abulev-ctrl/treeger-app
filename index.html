@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v180</title>
+<title>Treeger v181</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -8955,7 +8955,7 @@ q('#v98AllClientsBtn')?.addEventListener('click',async()=>{q('#v98AllClientsModa
 (function(){
  'use strict';
  const AUX_DATABASES=[{name:'TreegerProjectFiles',store:'files',index:'projectId'},{name:'TreegerCRMPhotos',store:'photos',index:'clientId'},{name:'TreegerPersonalDocuments',store:'documents',index:'category'}];
- const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key)&&!/^treeger:v173:/.test(key)&&!/^treeger:v174:/.test(key)&&!/^treeger:v175:/.test(key)&&!/^treeger:v176:/.test(key)&&!/^treeger:v177:/.test(key)&&!/^treeger:v178:/.test(key)&&!/^treeger:v179:/.test(key)&&!/^treeger:v180:/.test(key);
+ const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key)&&!/^treeger:v173:/.test(key)&&!/^treeger:v174:/.test(key)&&!/^treeger:v175:/.test(key)&&!/^treeger:v176:/.test(key)&&!/^treeger:v177:/.test(key)&&!/^treeger:v178:/.test(key)&&!/^treeger:v179:/.test(key)&&!/^treeger:v180:/.test(key)&&!/^treeger:v181:/.test(key);
  function readAuxiliary(){
   const result={};
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(auxiliaryKey(key))result[key]=localStorage.getItem(key)}}catch(error){if(dbBackend==='localStorage')throw error}
@@ -16809,7 +16809,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=180;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=181;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17643,7 +17643,7 @@ async function pushBackupInner(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:180,device_id:deviceId()}});
+        app_version:181,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17878,7 +17878,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:180,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:181,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
@@ -20542,6 +20542,528 @@ if(document.readyState==='loading')
 setTimeout(install,600);setTimeout(install,1800);
 window.TreegerV180={version:180,detachIfRenamed:detachIfRenamed,
  stripInherited:stripInherited,install:install};
+})();
+</script>
+
+
+<!-- Treeger v181 (Alexey, 2027-01-02): «הספרייה שלי» — a personal
+     library tab for useful links, photos and e-books/files.
+     Metadata + links live in localStorage 'treeger:library:v1', which
+     the backup snapshot includes in localData and autosync pushes.
+     Photo/book blobs live in the existing TreegerPersonalDocuments
+     IndexedDB (category «הספרייה שלי»), so the snapshot carries them
+     as attachments and the v169 layer moves them to the private
+     Supabase Storage bucket treeger-files, leaving only references
+     in the synced snapshot. Library files are hidden from the
+     «המסמכים שלי» list so there is one place for each thing.
+     Seeded once with two deletable example links (IEC digital
+     orders portal + the inspection-request form PDF). -->
+<style id="treeger-v181-style">
+#libraryView .v181-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#libraryView .v181-head h2{margin:0}
+#libraryView .v181-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#libraryView .v181-actions .btn{min-height:44px}
+#libraryView input,#libraryView select,#libraryView textarea{min-height:44px;font-size:16px;box-sizing:border-box;width:100%}
+#libraryView label{display:block;font-size:13px;font-weight:700;margin:8px 0 3px}
+.v181-form{border:1px dashed var(--line,#8886);border-radius:12px;padding:12px;margin:10px 0;background:var(--surface2,transparent);color:var(--text,inherit)}
+.v181-cat{border:1px solid var(--line,#8884);border-radius:14px;margin:10px 0;background:var(--surface,transparent);color:var(--text,inherit);overflow:hidden}
+.v181-cat-head{display:flex;gap:8px;align-items:center;width:100%;min-height:48px;padding:10px 12px;background:transparent;border:0;color:inherit;font:inherit;font-weight:800;text-align:start;cursor:pointer;box-sizing:border-box}
+.v181-cat-head .v181-cat-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.v181-count{color:var(--muted,#888);font-weight:700}
+.v181-cat-body{padding:0 10px 10px}
+.v181-item{border:1px solid var(--line,#8884);border-radius:12px;padding:10px;margin:8px 0;background:var(--surface2,transparent);color:var(--text,inherit)}
+.v181-title{font-weight:800;overflow-wrap:anywhere;white-space:normal}
+.v181-meta{color:var(--muted,#888);font-size:13px;overflow-wrap:anywhere;margin-top:2px}
+.v181-note{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
+.v181-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.v181-row .btn{min-height:44px}
+.v181-badge{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid var(--line,#8886);font-size:12px;font-weight:700;color:var(--muted,#888)}
+.v181-thumb{display:block;max-width:180px;max-height:140px;border-radius:10px;margin-top:8px;cursor:pointer}
+.v181-status{margin:8px 0;font-weight:700}
+.v181-status.err{color:var(--danger,#b4233a)}
+</style>
+<script id="treeger-v181">
+(function(){
+'use strict';
+var KEY='treeger:library:v1';
+var UI_KEY='treeger:v181:ui';
+var DOC_CATEGORY='הספרייה שלי';
+var MAX_FILE=25*1024*1024; /* honest ceiling: Storage/phone quota */
+function q(s,r){return (r||document).querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(){return 'lib-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)}
+function now(){return new Date().toISOString()}
+
+/* ---------- data ---------- */
+function seedItems(){
+ return [
+  {id:'lib-seed-iec-portal',kind:'link',seed:true,
+   title:'פורטל ההזמנות של חברת החשמל',
+   url:'https://digitalorders.iec.co.il/he/new-inquiry/inquiry',
+   category:'חברת החשמל',
+   note:'דוגמה — אפשר למחוק. הזמנת חיבור / בדיקת מתקן אונליין, צריך התחברות.',
+   createdAt:now(),updatedAt:now()},
+  {id:'lib-seed-iec-form',kind:'link',seed:true,
+   title:'טופס הגשת מתקן לבדיקה (שוב״ל) — חברת החשמל',
+   url:'https://zramim-energy.co.il/information/pdf-%d7%98%d7%95%d7%a4%d7%a1-%d7%94%d7%92%d7%a9%d7%aa-%d7%9e%d7%aa%d7%a7%d7%9f-%d7%9c%d7%91%d7%93%d7%99%d7%a7%d7%94/',
+   category:'חברת החשמל',
+   note:'דוגמה — אפשר למחוק. גרסת 14/11/2022, ממלאים ושולחים למחלקת שירותי מתקנים ומונים.',
+   createdAt:now(),updatedAt:now()}
+ ];
+}
+function load(){
+ try{
+  var raw=localStorage.getItem(KEY);
+  if(raw===null){
+   var fresh={version:1,seeded:true,items:seedItems()};
+   try{localStorage.setItem(KEY,JSON.stringify(fresh))}catch(e){}
+   return fresh;
+  }
+  var data=JSON.parse(raw);
+  if(!data||!Array.isArray(data.items))return{version:1,seeded:true,items:[]};
+  return data;
+ }catch(e){return{version:1,seeded:true,items:[]}}
+}
+var state=load();
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(state));
+}
+function items(){return state.items.slice()}
+function find(id){return state.items.find(function(x){return x.id===id})}
+function categories(){
+ var seen={},out=[];
+ state.items.forEach(function(x){
+  var c=(x.category||'').trim()||'כללי';
+  if(!seen[c]){seen[c]=1;out.push(c)}
+ });
+ return out.sort(function(a,b){return a.localeCompare(b,'he')});
+}
+function normUrl(u){
+ u=String(u||'').trim();
+ if(!u)return '';
+ if(!/^[a-z][a-z0-9+.-]*:/i.test(u))u='https://'+u;
+ try{
+  var parsed=new URL(u);
+  if(parsed.protocol!=='http:'&&parsed.protocol!=='https:')return '';
+  return parsed.href;
+ }catch(e){return ''}
+}
+function fmtSize(n){
+ n=Number(n)||0;
+ if(n<1024)return n+' B';
+ if(n<1024*1024)return Math.round(n/1024)+' KB';
+ return (Math.round(n/1024/1024*10)/10)+' MB';
+}
+var KIND_LABEL={link:'🔗 קישור',photo:'🖼 תמונה',file:'📚 ספר / קובץ'};
+
+/* ---------- file blobs: TreegerPersonalDocuments IndexedDB ----------
+   Same store the personal documents use, so backup/sync/v169 treat
+   library files exactly like project files: blob -> attachments ->
+   private Storage bucket, snapshot keeps only the reference. */
+var dbPromise=null;
+function dbOpen(){
+ if(dbPromise)return dbPromise;
+ dbPromise=new Promise(function(resolve,reject){
+  if(!window.indexedDB){reject(new Error('אחסון קבצים אינו זמין בדפדפן זה'));return}
+  var req=indexedDB.open('TreegerPersonalDocuments',1);
+  req.onupgradeneeded=function(){
+   var st=req.result.createObjectStore('documents',{keyPath:'id'});
+   st.createIndex('category','category');
+  };
+  req.onerror=function(){reject(req.error||new Error('אחסון קבצים אינו זמין'))};
+  req.onblocked=function(){reject(new Error('יש לסגור חלונות אחרים'))};
+  req.onsuccess=function(){
+   var conn=req.result;
+   conn.onversionchange=function(){conn.close();dbPromise=null};
+   resolve(conn);
+  };
+ }).catch(function(e){dbPromise=null;throw e});
+ return dbPromise;
+}
+function transact(mode,fn){
+ return dbOpen().then(function(conn){
+  return new Promise(function(resolve,reject){
+   var tx=conn.transaction('documents',mode),req;
+   try{req=fn(tx.objectStore('documents'))}
+   catch(e){try{tx.abort()}catch(_){}reject(e);return}
+   tx.oncomplete=function(){resolve(req&&req.result)};
+   tx.onabort=function(){reject(tx.error||new Error('פעולת אחסון בוטלה'))};
+   tx.onerror=function(){};
+  });
+ });
+}
+function putDoc(doc){return transact('readwrite',function(st){return st.put(doc)})}
+function getDoc(id){return transact('readonly',function(st){return st.get(id)})}
+function deleteDoc(id){return transact('readwrite',function(st){return st.delete(id)})}
+
+/* Library files must not also show in «המסמכים שלי»: one place each. */
+function hideFromDocuments(){
+ var list=q('#v123DocList');
+ if(!list)return;
+ Array.prototype.forEach.call(list.children,function(card){
+  if(card.textContent&&card.textContent.indexOf(DOC_CATEGORY)>=0&&
+     !card.dataset.v181Hidden){
+   card.dataset.v181Hidden='1';card.style.display='none';
+  }
+ });
+}
+function watchDocuments(){
+ var list=q('#v123DocList');
+ if(!list||list.dataset.v181Watched)return;
+ list.dataset.v181Watched='1';
+ new MutationObserver(function(){hideFromDocuments()})
+  .observe(list,{childList:true});
+ hideFromDocuments();
+}
+
+/* ---------- CRUD ---------- */
+function addLink(fields){
+ var url=normUrl(fields.url);
+ if(!url)throw new Error('כתובת קישור לא תקינה');
+ var item={id:uid(),kind:'link',
+  title:String(fields.title||'').trim()||url,url:url,
+  category:String(fields.category||'').trim()||'כללי',
+  note:String(fields.note||'').trim(),
+  createdAt:now(),updatedAt:now()};
+ state.items.push(item);save();render();
+ return item;
+}
+async function addFile(fields,file){
+ if(!file)throw new Error('יש לבחור קובץ');
+ if(file.size>MAX_FILE)
+  throw new Error('הקובץ גדול מדי ('+fmtSize(file.size)+'). המקסימום בספרייה הוא '+
+   fmtSize(MAX_FILE)+' — לקובץ גדול יותר שמור קישור במקום הקובץ עצמו.');
+ var kind=fields.kind==='photo'?'photo':'file';
+ var docId='libdoc-'+uid();
+ await putDoc({id:docId,category:DOC_CATEGORY,
+  title:String(fields.title||'').trim()||file.name||'קובץ',
+  filename:file.name||'file',expiry:'',blob:file,createdAt:now()});
+ var item={id:uid(),kind:kind,docId:docId,
+  title:String(fields.title||'').trim()||file.name||'קובץ',
+  filename:file.name||'file',mime:file.type||'',size:file.size||0,
+  category:String(fields.category||'').trim()||'כללי',
+  note:String(fields.note||'').trim(),
+  createdAt:now(),updatedAt:now()};
+ state.items.push(item);
+ try{save()}catch(e){
+  state.items=state.items.filter(function(x){return x.id!==item.id});
+  try{await deleteDoc(docId)}catch(_){}
+  throw e;
+ }
+ render();
+ return item;
+}
+async function update(id,fields,file){
+ var item=find(id);
+ if(!item)throw new Error('הפריט לא נמצא');
+ if(item.kind==='link'){
+  var url=normUrl(fields.url);
+  if(!url)throw new Error('כתובת קישור לא תקינה');
+  item.url=url;
+ }
+ item.title=String(fields.title||'').trim()||item.title;
+ item.category=String(fields.category||'').trim()||'כללי';
+ item.note=String(fields.note||'').trim();
+ if(file&&(item.kind==='photo'||item.kind==='file')){
+  if(file.size>MAX_FILE)
+   throw new Error('הקובץ גדול מדי ('+fmtSize(file.size)+'). המקסימום הוא '+fmtSize(MAX_FILE)+'.');
+  var oldDocId=item.docId,docId='libdoc-'+uid();
+  await putDoc({id:docId,category:DOC_CATEGORY,title:item.title,
+   filename:file.name||'file',expiry:'',blob:file,createdAt:now()});
+  item.docId=docId;item.filename=file.name||'file';
+  item.mime=file.type||'';item.size=file.size||0;
+  if(oldDocId){try{await deleteDoc(oldDocId)}catch(e){}}
+ }
+ item.updatedAt=now();save();render();
+ return item;
+}
+async function remove(id){
+ var item=find(id);
+ if(!item)return false;
+ state.items=state.items.filter(function(x){return x.id!==id});
+ save();
+ if(item.docId){try{await deleteDoc(item.docId)}catch(e){}}
+ render();
+ return true;
+}
+async function openItem(item,download){
+ if(item.kind==='link'){
+  window.open(item.url,'_blank','noopener');
+  return;
+ }
+ var doc=await getDoc(item.docId);
+ if(!doc||!doc.blob)
+  throw new Error('הקובץ עדיין לא ירד למכשיר הזה — נסה אחרי סנכרון מהשרת.');
+ var url=URL.createObjectURL(doc.blob);
+ var a=document.createElement('a');
+ a.href=url;a.target='_blank';a.rel='noopener';
+ if(download)a.download=item.filename||'file';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(url)},120000);
+}
+
+/* ---------- UI ---------- */
+var search='',editingId=null,addingKind=null;
+function uiState(){
+ try{return JSON.parse(localStorage.getItem(UI_KEY)||'{}')}catch(e){return{}}
+}
+function saveUi(patch){
+ var s=uiState();
+ Object.keys(patch).forEach(function(k){s[k]=patch[k]});
+ try{localStorage.setItem(UI_KEY,JSON.stringify(s))}catch(e){}
+}
+function status(msg,isErr){
+ var el=q('#v181Status');
+ if(!el)return;
+ el.textContent=msg||'';
+ el.className='v181-status'+(isErr?' err':'');
+}
+function formHtml(kind,item){
+ item=item||{};
+ var isLink=kind==='link';
+ return '<div class="v181-form" id="v181Form">'
+  +'<strong>'+(item.id?'עריכת פריט':'פריט חדש')+' · '+esc(KIND_LABEL[kind])+'</strong>'
+  +'<label>שם</label><input id="v181Title" value="'+esc(item.title||'')+'" placeholder="שם שיופיע בספרייה">'
+  +(isLink?'<label>כתובת הקישור</label><input id="v181Url" dir="ltr" value="'+esc(item.url||'')+'" placeholder="https://...">':'')
+  +(!isLink?'<label>'+(kind==='photo'?'תמונה':'קובץ / ספר (PDF ועוד)')+'</label>'
+    +'<input id="v181File" type="file" '+(kind==='photo'?'accept="image/*"':'')+'>'
+    +(item.filename?'<div class="v181-meta">קובץ נוכחי: '+esc(item.filename)+' · '+esc(fmtSize(item.size))+' — בחירת קובץ חדש תחליף אותו</div>':'')
+    +'<div class="v181-meta">עד '+esc(fmtSize(MAX_FILE))+'. הקובץ נשמר בשרת הפרטי שלך ומסונכרן כמו תמונות הפרויקטים.</div>':'')
+  +'<label>קטגוריה / תיקייה</label><input id="v181Category" list="v181Cats" value="'+esc(item.category||'')+'" placeholder="לדוגמה: חברת החשמל, ספרים, תקנים">'
+  +'<datalist id="v181Cats">'+categories().map(function(c){
+     return '<option value="'+esc(c)+'">'}).join('')+'</datalist>'
+  +'<label>הערה</label><textarea id="v181Note" rows="2" placeholder="למה זה שימושי">'+esc(item.note||'')+'</textarea>'
+  +'<div class="v181-row"><button type="button" class="btn success" id="v181Save">שמור</button>'
+  +'<button type="button" class="btn ghost" id="v181Cancel">ביטול</button></div></div>';
+}
+function itemHtml(item){
+ var meta=[KIND_LABEL[item.kind]||item.kind];
+ if(item.filename)meta.push(item.filename);
+ if(item.size)meta.push(fmtSize(item.size));
+ if(item.seed)meta.push('דוגמה');
+ return '<div class="v181-item" data-v181-item="'+esc(item.id)+'">'
+  +'<div class="v181-title">'+esc(item.title)+'</div>'
+  +'<div class="v181-meta">'+esc(meta.join(' · '))+'</div>'
+  +(item.kind==='link'?'<div class="v181-meta" dir="ltr">'+esc(item.url)+'</div>':'')
+  +(item.note?'<div class="v181-note">'+esc(item.note)+'</div>':'')
+  +(item.kind==='photo'?'<img class="v181-thumb" data-v181-thumb="'+esc(item.id)+'" alt="'+esc(item.title)+'">':'')
+  +'<div class="v181-row">'
+  +'<button type="button" class="btn small" data-v181-open="'+esc(item.id)+'">פתיחה</button>'
+  +(item.kind!=='link'?'<button type="button" class="btn small secondary" data-v181-download="'+esc(item.id)+'">הורדה</button>':'')
+  +'<button type="button" class="btn small ghost" data-v181-edit="'+esc(item.id)+'">עריכה</button>'
+  +'<button type="button" class="btn small danger" data-v181-delete="'+esc(item.id)+'">מחיקה</button>'
+  +'</div></div>';
+}
+function matches(item){
+ if(!search)return true;
+ var hay=[item.title,item.note,item.category,item.filename,item.url]
+  .join(' ').toLowerCase();
+ return hay.indexOf(search.toLowerCase())>=0;
+}
+function render(){
+ var body=q('#v181Body');
+ if(!body)return;
+ var collapsed=uiState().collapsed||{};
+ var visible=state.items.filter(matches);
+ var cats=categories().filter(function(c){
+  return visible.some(function(x){return ((x.category||'').trim()||'כללי')===c});
+ });
+ var html='<div class="card">'
+  +'<div class="v181-head"><h2>הספרייה שלי</h2>'
+  +'<span class="v181-count">'+state.items.length+' פריטים</span></div>'
+  +'<p class="muted">קישורים שימושיים, תמונות וספרים אלקטרוניים במקום אחד. '
+  +'הכול פרטי ומסונכרן לחשבון שלך.</p>'
+  +'<input id="v181Search" type="search" placeholder="חיפוש בספרייה" value="'+esc(search)+'">'
+  +'<div class="v181-actions">'
+  +'<button type="button" class="btn" data-v181-add="link">+ קישור</button>'
+  +'<button type="button" class="btn" data-v181-add="photo">+ תמונה</button>'
+  +'<button type="button" class="btn" data-v181-add="file">+ ספר / קובץ</button>'
+  +(cats.length?'<button type="button" class="btn ghost" id="v181CollapseAll">כווץ / פתח הכול</button>':'')
+  +'</div><div id="v181Status" class="v181-status" role="status"></div>'
+  +'<div id="v181FormHost"></div>';
+ if(!visible.length){
+  html+='<div class="empty">'+(state.items.length
+   ?'לא נמצאו פריטים לחיפוש הזה'
+   :'הספרייה ריקה — הוסף קישור, תמונה או ספר ראשון')+'</div>';
+ }
+ cats.forEach(function(cat){
+  var list=visible.filter(function(x){
+   return ((x.category||'').trim()||'כללי')===cat});
+  var isCollapsed=!!collapsed[cat]&&!search;
+  html+='<div class="v181-cat">'
+   +'<button type="button" class="v181-cat-head" data-v181-cat="'+esc(cat)+'">'
+   +'<span aria-hidden="true">'+(isCollapsed?'◀':'▼')+'</span>'
+   +'<span class="v181-cat-name">'+esc(cat)+'</span>'
+   +'<span class="v181-count">'+list.length+'</span></button>'
+   +(isCollapsed?'':'<div class="v181-cat-body">'
+     +list.map(itemHtml).join('')+'</div>')
+   +'</div>';
+ });
+ html+='</div>';
+ body.innerHTML=html;
+ bind();
+ loadThumbs();
+}
+function loadThumbs(){
+ Array.prototype.forEach.call(
+  document.querySelectorAll('[data-v181-thumb]'),function(img){
+   var item=find(img.dataset.v181Thumb);
+   if(!item||!item.docId)return;
+   getDoc(item.docId).then(function(doc){
+    if(doc&&doc.blob){
+     var url=URL.createObjectURL(doc.blob);
+     img.src=url;
+     img.onload=function(){setTimeout(function(){URL.revokeObjectURL(url)},60000)};
+    }else img.style.display='none';
+   }).catch(function(){img.style.display='none'});
+  });
+}
+function showForm(kind,item){
+ addingKind=kind;editingId=item?item.id:null;
+ var host=q('#v181FormHost');
+ if(!host)return;
+ host.innerHTML=formHtml(kind,item);
+ var saveBtn=q('#v181Save'),cancelBtn=q('#v181Cancel');
+ if(cancelBtn)cancelBtn.onclick=function(){
+  host.innerHTML='';addingKind=null;editingId=null;
+ };
+ if(saveBtn)saveBtn.onclick=async function(){
+  saveBtn.disabled=true;
+  try{
+   var fields={kind:kind,
+    title:q('#v181Title').value,
+    category:q('#v181Category').value,
+    note:q('#v181Note').value,
+    url:q('#v181Url')?q('#v181Url').value:''};
+   var fileInput=q('#v181File');
+   var file=fileInput&&fileInput.files&&fileInput.files[0];
+   if(editingId)await update(editingId,fields,file);
+   else if(kind==='link')addLink(fields);
+   else await addFile(fields,file);
+   addingKind=null;editingId=null;
+   status('נשמר בספרייה');
+  }catch(e){
+   status(e.message||String(e),true);
+   saveBtn.disabled=false;
+  }
+ };
+ var title=q('#v181Title');
+ if(title&&title.focus)title.focus();
+}
+function bind(){
+ var searchEl=q('#v181Search');
+ if(searchEl)searchEl.addEventListener('input',function(){
+  search=searchEl.value.trim();
+  var pos=searchEl.selectionStart;
+  render();
+  var again=q('#v181Search');
+  if(again){again.focus();try{again.setSelectionRange(pos,pos)}catch(e){}}
+ });
+ Array.prototype.forEach.call(
+  document.querySelectorAll('[data-v181-add]'),function(btn){
+   btn.onclick=function(){showForm(btn.dataset.v181Add,null)};
+  });
+ var collapseAll=q('#v181CollapseAll');
+ if(collapseAll)collapseAll.onclick=function(){
+  var collapsed=uiState().collapsed||{};
+  var cats=categories();
+  var allCollapsed=cats.every(function(c){return collapsed[c]});
+  var next={};
+  if(!allCollapsed)cats.forEach(function(c){next[c]=true});
+  saveUi({collapsed:next});render();
+ };
+ Array.prototype.forEach.call(
+  document.querySelectorAll('[data-v181-cat]'),function(btn){
+   btn.onclick=function(){
+    var collapsed=uiState().collapsed||{};
+    var cat=btn.dataset.v181Cat;
+    collapsed[cat]=!collapsed[cat];
+    saveUi({collapsed:collapsed});render();
+   };
+  });
+ function on(attr,fn){
+  Array.prototype.forEach.call(
+   document.querySelectorAll('['+attr+']'),function(btn){
+    btn.onclick=function(){fn(btn.getAttribute(attr),btn)};
+   });
+ }
+ on('data-v181-open',async function(id){
+  try{await openItem(find(id),false)}
+  catch(e){status(e.message||String(e),true)}
+ });
+ on('data-v181-download',async function(id){
+  try{await openItem(find(id),true)}
+  catch(e){status(e.message||String(e),true)}
+ });
+ on('data-v181-edit',function(id){
+  var item=find(id);
+  if(item)showForm(item.kind,item);
+ });
+ on('data-v181-delete',async function(id){
+  var item=find(id);
+  if(!item)return;
+  if(!confirm('למחוק מהספרייה את «'+item.title+'»?'+
+    (item.docId?' הקובץ עצמו יימחק גם מהשרת.':'')))return;
+  try{await remove(id);status('נמחק מהספרייה')}
+  catch(e){status(e.message||String(e),true)}
+ });
+ Array.prototype.forEach.call(
+  document.querySelectorAll('[data-v181-thumb]'),function(img){
+   img.onclick=async function(){
+    try{await openItem(find(img.dataset.v181Thumb),false)}
+    catch(e){status(e.message||String(e),true)}
+   };
+  });
+}
+
+/* ---------- mount ---------- */
+function mount(){
+ watchDocuments();
+ if(q('#libraryView')){render();return}
+ var menu=q('#menu');
+ if(menu&&!q('#menu [data-view="libraryView"]')){
+  var b=document.createElement('button');
+  b.dataset.view='libraryView';b.textContent='הספרייה שלי';
+  var settings=menu.querySelector('[data-view="settingsView"]');
+  menu.insertBefore(b,settings||null);
+  b.addEventListener('click',function(){
+   if(typeof setView==='function')setView('libraryView');
+  });
+ }
+ var grid=q('.home-grid');
+ if(grid&&!q('[data-go="libraryView"]')){
+  var tile=document.createElement('button');
+  tile.className='home-tile';tile.dataset.go='libraryView';tile.type='button';
+  tile.innerHTML='<span class="v121-tile-icon" aria-hidden="true">'
+   +'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" '
+   +'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+   +'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>'
+   +'<strong>הספרייה שלי</strong>';
+  tile.addEventListener('click',function(){
+   if(typeof setView==='function')setView('libraryView');
+  });
+  grid.appendChild(tile);
+ }
+ var section=document.createElement('section');
+ section.className='view';section.id='libraryView';
+ section.innerHTML='<div id="v181Body"></div>';
+ var main=q('main');
+ if(main)main.appendChild(section);
+ render();
+ new MutationObserver(function(){
+  if(section.classList.contains('active')){
+   state=load();render();watchDocuments();
+  }
+ }).observe(section,{attributes:true,attributeFilter:['class']});
+}
+if(document.readyState==='loading')
+ document.addEventListener('DOMContentLoaded',mount);else mount();
+
+window.TreegerV181={version:181,items:items,addLink:addLink,addFile:addFile,
+ update:update,remove:remove,openItem:openItem,render:render,
+ categories:categories,normUrl:normUrl,maxFile:MAX_FILE,
+ reload:function(){state=load();render();return items()}};
 })();
 </script>
 
