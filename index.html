@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="#2563eb" name="theme-color"/>
-<title>Treeger v178</title>
+<title>Treeger v179</title>
 <style>
 :root{
  --bg:#f3f4f6;--surface:#fff;--surface2:#f8fafc;--text:#111827;--muted:#6b7280;
@@ -8955,7 +8955,7 @@ q('#v98AllClientsBtn')?.addEventListener('click',async()=>{q('#v98AllClientsModa
 (function(){
  'use strict';
  const AUX_DATABASES=[{name:'TreegerProjectFiles',store:'files',index:'projectId'},{name:'TreegerCRMPhotos',store:'photos',index:'clientId'},{name:'TreegerPersonalDocuments',store:'documents',index:'category'}];
- const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key)&&!/^treeger:v173:/.test(key)&&!/^treeger:v174:/.test(key)&&!/^treeger:v175:/.test(key)&&!/^treeger:v176:/.test(key)&&!/^treeger:v177:/.test(key)&&!/^treeger:v178:/.test(key);
+ const auxiliaryKey=key=>/^treeger[.:_-]/i.test(key)&&key!==DRAFT_JOURNAL_KEY&&key!=='treeger-v60-safety-backup'&&!/^treeger:v153:/.test(key)&&!/^treeger:v158:/.test(key)&&!/^treeger:v169:/.test(key)&&!/^treeger:v170:/.test(key)&&!/^treeger:v171:/.test(key)&&!/^treeger:v172:/.test(key)&&!/^treeger:v173:/.test(key)&&!/^treeger:v174:/.test(key)&&!/^treeger:v175:/.test(key)&&!/^treeger:v176:/.test(key)&&!/^treeger:v177:/.test(key)&&!/^treeger:v178:/.test(key)&&!/^treeger:v179:/.test(key);
  function readAuxiliary(){
   const result={};
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(auxiliaryKey(key))result[key]=localStorage.getItem(key)}}catch(error){if(dbBackend==='localStorage')throw error}
@@ -16803,7 +16803,7 @@ async function buildExportData(){
  if(await storageDenied())throw deniedError();
  await flushForm(); /* v155 */
  var data=await TreegerBackup.snapshot();
- data.version=178;data.counts=countsOf(data);data.checksum=await checksumOf(data);
+ data.version=179;data.counts=countsOf(data);data.checksum=await checksumOf(data);
  return data;
 }
 async function exportBackup(){
@@ -17637,7 +17637,7 @@ async function pushBackupInner(force){
   method:'POST',
   headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
   body:{user_id:currentUser().id,payload:data,checksum:checksum,
-        app_version:178,device_id:deviceId()}});
+        app_version:179,device_id:deviceId()}});
  var row=rows&&rows[0]||{};
  setState({pendingPush:false,conflict:false,lastError:'',
   lastSyncAt:new Date().toISOString(),lastServerUpdatedAt:row.updated_at||new Date().toISOString(),
@@ -17872,7 +17872,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-window.TreegerV159=window.TreegerV158={version:178,config:config,currentUser:currentUser,
+window.TreegerV159=window.TreegerV158={version:179,config:config,currentUser:currentUser,
  googleSignInUrl:googleSignInUrl,signInWithGoogle:signInWithGoogle,
  captureOAuthReturn:captureOAuthReturn,signOut:signOut,
  pushBackup:pushBackup,pullBackup:pullBackup,syncNow:syncNow,markPending:markPending,
@@ -20039,6 +20039,289 @@ setInterval(tick,700);
 new MutationObserver(function(){retireOld();var b=q('#v167Body');if(b&&q('#v167Panel')&&!b.querySelector('[data-v178-marker]')&&q('#calcView')&&q('#calcView').classList.contains('active'))render()}).observe(document.documentElement,{childList:true,subtree:true});
 window.TreegerV178={version:178,render:render,setTab:setTab,retireOld:retireOld,
  tab:function(){return activeTab}};
+})();
+</script>
+
+<!-- Treeger v179 (Alexey, 2027-01-02): working reminders with system
+     notifications. Local scheduler: reminders fire at their time, visits
+     at 07:30 on the day and one hour before (both toggleable), while the
+     app is open or was opened recently (service worker alive). Permission
+     is requested only from the «הפעל התראות» button, never on entry.
+     Shown notifications are marked (treeger:v179:notifications) so an
+     overdue reminder shows once, not on every launch. Web Push groundwork
+     is in place (service worker push/notificationclick handlers and
+     subscribePush), but there is no VAPID key or server sender yet: the
+     Supabase management token is invalid and Alexey postponed renewing
+     it, so notifications with the app fully closed wait for that step.
+     The old v87 in-page reminder notification is suppressed by title
+     pattern so a reminder never notifies twice; its toast stays. -->
+<style id="treeger-v179-style">
+.v179-card{border:1px solid var(--line,#8884);border-radius:14px;padding:14px;margin:14px 0;background:var(--surface,transparent);color:var(--text,inherit)}
+.v179-card h3{margin:0 0 8px}
+.v179-status{font-weight:700;margin:6px 0}
+.v179-note{color:var(--muted,#888);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.v179-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.v179-row .btn{min-height:44px}
+.v179-check{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#8883);cursor:pointer}
+.v179-check input[type=checkbox]{width:22px;height:22px;flex:0 0 auto}
+.v179-home{margin-top:10px}
+@media print{#v179Settings,#v179Home{display:none!important}}
+</style>
+<script id="treeger-v179">
+(function(){
+'use strict';
+var q=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+var KEY='treeger:v179:notifications';
+var VAPID_PUBLIC_KEY=''; /* filled when the server push stage is deployed */
+var defaults={enabled:true,reminders:true,visitMorning:true,visitHourBefore:true,shown:{},pushSubscription:null};
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};
+ var s=Object.assign({},defaults,o);s.shown=o.shown&&typeof o.shown==='object'?o.shown:{};return s}
+ catch(e){return Object.assign({},defaults,{shown:{}})}}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+var settings=load();
+
+/* ---- suppress the old v87 duplicate system notification ---- */
+try{
+ if('Notification' in window&&!window.__treegerV179NotifWrapped){
+  window.__treegerV179NotifWrapped=true;
+  var OrigNotification=window.Notification;
+  var Wrapped=function(title,opts){
+   if(/^Treeger — \d\d:\d\d$/.test(String(title||'')))return{close:function(){},onclick:null};
+   return new OrigNotification(title,opts)};
+  Wrapped.permission=OrigNotification.permission;
+  Wrapped.requestPermission=function(cb){
+   var p=OrigNotification.requestPermission(cb);
+   return Promise.resolve(p).then(function(r){Wrapped.permission=r;return r})};
+  try{window.Notification=Wrapped}catch(e){}
+ }
+}catch(e){}
+
+function supported(){return 'Notification' in window}
+function permission(){return supported()?Notification.permission:'unsupported'}
+function pad(n){return String(n).padStart(2,'0')}
+function parseDue(date,time){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date||'')))return null;
+ var t=/^\d{2}:\d{2}/.test(String(time||''))?String(time).slice(0,5):'09:00';
+ var d=new Date(date+'T'+t+':00');return isNaN(d)?null:d}
+function isReminder(p){return !!(p&&(p.isReminder||p.recordType==='reminder'))}
+function visitsOf(p){
+ if(Array.isArray(p.visits)&&p.visits.length)return p.visits;
+ return p.date?[{id:'legacy-'+p.id,date:p.date,schedule:p.schedule||{}}]:[]}
+function projectLabel(p){return [p.client,p.name].filter(Boolean).join(' · ')||'פרויקט'}
+
+/* Pure plan: every notification this data implies, with its fire time
+   and the window in which showing it late still makes sense. */
+function plan(projects,nowMs){
+ var now=nowMs||Date.now(),items=[];
+ (projects||[]).forEach(function(p){
+  if(!p||p.id==null)return;
+  if(isReminder(p)){
+   if(!settings.reminders)return;
+   var due=parseDue(p.date,p.schedule&&p.schedule.startTime);if(!due)return;
+   var parent=p.linkedProjectName||'';
+   items.push({key:'reminder:'+p.id+':'+p.date+':'+((p.schedule&&p.schedule.startTime)||''),
+    kind:'reminder',projectId:String(p.linkedProjectId||p.id),reminderId:String(p.id),
+    fireAt:due.getTime(),windowMs:12*60*60*1000,
+    title:'Treeger · תזכורת '+pad(due.getHours())+':'+pad(due.getMinutes()),
+    body:[p.name||'תזכורת',p.client&&('לקוח: '+p.client),parent&&('פרויקט: '+parent)]
+     .filter(Boolean).join(' · ')});
+   return}
+  visitsOf(p).forEach(function(v){
+   if(!v||!v.date)return;
+   var st=v.status||p.status||'taken';
+   if(st==='paid'||st==='not_taken')return;
+   var start=parseDue(v.date,(v.schedule&&v.schedule.startTime)||'06:30');if(!start)return;
+   var timeStr=pad(start.getHours())+':'+pad(start.getMinutes());
+   var body=[projectLabel(p),p.address,'בשעה '+timeStr].filter(Boolean).join(' · ');
+   if(settings.visitMorning){
+    var morning=parseDue(v.date,'07:30');
+    items.push({key:'visit-morning:'+p.id+':'+v.id+':'+v.date,kind:'visit-morning',
+     projectId:String(p.id),visitId:String(v.id),fireAt:morning.getTime(),
+     windowMs:3*60*60*1000,title:'Treeger · ביקור היום '+timeStr,body:body})}
+   if(settings.visitHourBefore){
+    items.push({key:'visit-hour:'+p.id+':'+v.id+':'+v.date+':'+timeStr,kind:'visit-hour',
+     projectId:String(p.id),visitId:String(v.id),fireAt:start.getTime()-60*60*1000,
+     windowMs:90*60*1000,title:'Treeger · ביקור בעוד שעה '+timeStr,body:body})}
+  });
+ });
+ return items.sort(function(a,b){return a.fireAt-b.fireAt});
+}
+
+function pruneShown(now){
+ var cut=now-30*24*60*60*1000,changed=false;
+ Object.keys(settings.shown).forEach(function(k){
+  if(!(settings.shown[k]>cut)){delete settings.shown[k];changed=true}});
+ if(changed)save(settings)}
+
+async function openProject(projectId,visitId){
+ try{
+  var ps=await getAll('projects');
+  var p=ps.find(function(x){return String(x.id)===String(projectId)});
+  if(!p)return false;
+  if(typeof loadProject==='function')
+   loadProject(visitId?Object.assign({},p,{selectedVisitId:visitId}):p);
+  if(typeof setView==='function')setView('calcView');
+  return true}catch(e){return false}}
+
+async function show(item){
+ var opts={body:item.body,tag:item.key,icon:'icon-192.png',badge:'icon-192.png',
+  dir:'rtl',lang:'he',data:{projectId:item.projectId,visitId:item.visitId||'',
+  reminderId:item.reminderId||'',url:'./?v179project='+encodeURIComponent(item.projectId)
+   +(item.visitId?'&v179visit='+encodeURIComponent(item.visitId):'')}};
+ try{
+  if('serviceWorker' in navigator&&navigator.serviceWorker.ready){
+   var reg=await navigator.serviceWorker.ready;
+   if(reg&&reg.showNotification){await reg.showNotification(item.title,opts);return true}}
+ }catch(e){}
+ try{
+  var n=new Notification(item.title,opts);
+  n.onclick=function(){try{window.focus()}catch(e){}openProject(item.projectId,item.visitId)};
+  return true}catch(e){return false}}
+
+var checking=false,nextTimer=null;
+async function checkNow(nowMs){
+ if(checking)return[];checking=true;
+ try{
+  var now=nowMs||Date.now();pruneShown(now);
+  if(!settings.enabled||permission()!=='granted')return[];
+  var projects=[];try{projects=await getAll('projects')}catch(e){}
+  var items=plan(projects,now),shownNow=[];
+  for(var i=0;i<items.length;i++){
+   var it=items[i];
+   if(it.fireAt>now)break;
+   if(now-it.fireAt>it.windowMs)continue;
+   if(settings.shown[it.key])continue;
+   settings.shown[it.key]=now;save(settings);
+   if(await show(it))shownNow.push(it);
+   else{delete settings.shown[it.key];save(settings)}}
+  var next=items.find(function(x){return x.fireAt>now});
+  if(nextTimer)clearTimeout(nextTimer);
+  if(next)nextTimer=setTimeout(function(){checkNow()},
+   Math.min(Math.max(next.fireAt-now,1000),6*60*60*1000));
+  return shownNow;
+ }finally{checking=false}}
+
+/* ---- permission + push groundwork ---- */
+async function enable(){
+ if(!supported()){paint();return 'unsupported'}
+ var r=permission();
+ if(r==='default')r=await Notification.requestPermission();
+ if(r==='granted'){
+  settings.enabled=true;save(settings);
+  if(VAPID_PUBLIC_KEY)try{await subscribePush(VAPID_PUBLIC_KEY)}catch(e){}
+  checkNow();}
+ paint();return r}
+function urlBase64ToUint8Array(s){
+ var padStr='='.repeat((4-s.length%4)%4);
+ var raw=atob((s+padStr).replace(/-/g,'+').replace(/_/g,'/'));
+ var out=new Uint8Array(raw.length);
+ for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out}
+async function subscribePush(vapidPublicKey){
+ if(!vapidPublicKey)throw new Error('no VAPID key yet');
+ if(!('serviceWorker' in navigator)||!('PushManager' in window))
+  throw new Error('push not supported');
+ var reg=await navigator.serviceWorker.ready;
+ var sub=await reg.pushManager.subscribe({userVisibleOnly:true,
+  applicationServerKey:urlBase64ToUint8Array(vapidPublicKey)});
+ var json=sub&&sub.toJSON?sub.toJSON():sub;
+ settings.pushSubscription=json;save(settings);
+ try{await put('settings',{id:'push-subscription-v179',subscription:json,
+  updatedAt:new Date().toISOString()})}catch(e){}
+ return json}
+async function testNotification(){
+ if(permission()!=='granted')return false;
+ return show({key:'test:'+Date.now(),kind:'test',projectId:'',visitId:'',
+  title:'Treeger · התראת בדיקה',body:'ההתראות עובדות. תזכורות וביקורים יופיעו כאן בזמן.'})}
+
+/* ---- settings UI ---- */
+function statusText(){
+ if(!supported())return 'הדפדפן הזה לא תומך בהתראות. פתח את Treeger ב-Chrome מהאייקון על המסך.';
+ var p=permission();
+ if(p==='granted')return settings.enabled?'ההתראות מופעלות ✓':'ההרשאה ניתנה, אבל ההתראות כבויות כאן למטה.';
+ if(p==='denied')return 'ההתראות חסומות בדפדפן. כדי לאפשר: תפריט Chrome ⋮ ← הגדרות ← הגדרות אתר ← התראות ← Treeger ← אפשר. או בהגדרות הטלפון ← אפליקציות ← Chrome ← התראות.';
+ return 'ההתראות עדיין לא הופעלו. לחץ «הפעל התראות» ואשר בחלון של הטלפון.'}
+function cardHtml(){
+ return '<h3>🔔 התראות</h3>'
+  +'<div class="v179-status" id="v179Status">'+esc(statusText())+'</div>'
+  +'<div class="v179-note">תזכורות מתריעות בשעה שנקבעה. ביקורים מתריעים בבוקר היום ובשעה לפני. '
+  +'ההתראה מופיעה כשהאפליקציה פתוחה או נפתחה לאחרונה; לחיצה עליה פותחת את הפרויקט. '
+  +'התראות גם כשהאפליקציה סגורה לגמרי יופעלו בשלב הבא מהשרת.</div>'
+  +'<div class="v179-row">'
+  +'<button type="button" class="btn success" id="v179Enable">הפעל התראות</button>'
+  +'<button type="button" class="btn secondary" id="v179Test">שלח התראת בדיקה</button></div>'
+  +'<label class="v179-check"><input type="checkbox" id="v179Enabled"'+(settings.enabled?' checked':'')+'><span>התראות פעילות</span></label>'
+  +'<label class="v179-check"><input type="checkbox" id="v179Reminders"'+(settings.reminders?' checked':'')+'><span>תזכורות בשעה שנקבעה</span></label>'
+  +'<label class="v179-check"><input type="checkbox" id="v179Morning"'+(settings.visitMorning?' checked':'')+'><span>ביקור היום — בבוקר 07:30</span></label>'
+  +'<label class="v179-check"><input type="checkbox" id="v179Hour"'+(settings.visitHourBefore?' checked':'')+'><span>ביקור — שעה לפני</span></label>'}
+function bindCard(card){
+ var en=card.querySelector('#v179Enable');
+ if(en)en.onclick=function(){enable()};
+ var te=card.querySelector('#v179Test');
+ if(te)te.onclick=async function(){
+  if(permission()!=='granted'){await enable()}
+  if(permission()==='granted')testNotification();paint()};
+ [['#v179Enabled','enabled'],['#v179Reminders','reminders'],
+  ['#v179Morning','visitMorning'],['#v179Hour','visitHourBefore']].forEach(function(pair){
+  var el=card.querySelector(pair[0]);if(!el)return;
+  el.onchange=function(){settings[pair[1]]=!!el.checked;save(settings);paint();checkNow()}})}
+function mount(){
+ var host=q('#settingsView .card');
+ if(host&&!q('#v179Settings')){
+  var sec=document.createElement('div');
+  sec.className='settings-section v179-card';sec.id='v179Settings';
+  sec.innerHTML=cardHtml();
+  var h2=host.querySelector('h2');
+  if(h2&&h2.nextSibling)host.insertBefore(sec,h2.nextSibling);else host.appendChild(sec);
+  bindCard(sec)}
+ var home=q('#v87ReminderHome');
+ if(home&&!q('#v179Home')&&permission()!=='granted'){
+  var row=document.createElement('div');
+  row.className='v179-row v179-home';row.id='v179Home';
+  row.innerHTML='<button type="button" class="btn success" id="v179HomeEnable">🔔 הפעל התראות לתזכורות</button>'
+   +'<span class="v179-note">כדי שהתזכורת תצלצל בשעה שלה</span>';
+  home.appendChild(row);
+  row.querySelector('#v179HomeEnable').onclick=function(){enable()}}
+ if(permission()==='granted'){var hr=q('#v179Home');if(hr)hr.remove()}}
+function paint(){
+ var st=q('#v179Status');if(st)st.textContent=statusText();
+ var map={'#v179Enabled':'enabled','#v179Reminders':'reminders',
+  '#v179Morning':'visitMorning','#v179Hour':'visitHourBefore'};
+ Object.keys(map).forEach(function(sel){var el=q(sel);
+  if(el)el.checked=!!settings[map[sel]]});
+ mount()}
+
+/* ---- deep link + service worker click ---- */
+function handleDeepLink(){
+ try{
+  var u=new URL(location.href);
+  var pid=u.searchParams.get('v179project'),vid=u.searchParams.get('v179visit');
+  if(!pid)return;
+  u.searchParams.delete('v179project');u.searchParams.delete('v179visit');
+  try{history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}catch(e){}
+  setTimeout(function(){openProject(pid,vid)},1500);
+ }catch(e){}}
+if('serviceWorker' in navigator&&navigator.serviceWorker.addEventListener){
+ navigator.serviceWorker.addEventListener('message',function(e){
+  var d=e.data||{};
+  if(d.type==='treeger-open-project'&&d.projectId)openProject(d.projectId,d.visitId)})}
+
+window.TreegerV179={version:179,plan:plan,checkNow:checkNow,enable:enable,
+ testNotification:testNotification,subscribePush:subscribePush,openProject:openProject,
+ permission:permission,statusText:statusText,
+ settings:function(){return settings},
+ setSettings:function(patch){Object.assign(settings,patch||{});save(settings);paint()}};
+
+function init(){
+ mount();handleDeepLink();
+ setTimeout(function(){mount();checkNow()},2000);
+ setInterval(function(){mount();checkNow()},30000);
+ document.addEventListener('visibilitychange',function(){
+  if(!document.hidden)checkNow()});
+ window.addEventListener('focus',function(){checkNow()});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+else init();
 })();
 </script>
 
